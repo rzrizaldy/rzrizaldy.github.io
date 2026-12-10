@@ -43,7 +43,8 @@
   var LINE_META = {
     geo: { letter: "G", name: "Geospatial", hex: "#00933C", entry: 2 },
     tel: { letter: "C", name: "Consumer Insight", hex: "#FF6319", entry: 1 },
-    mea: { letter: "E", name: "Econometrics", hex: "#0039A6", entry: 0 },
+    it:  { letter: "I", name: "Information Technology", hex: "#0039A6", entry: 0 },
+    mea: { letter: "E", name: "Econometrics", hex: "#996633", entry: 5 },
     ai:  { letter: "A", name: "AI & Agents", hex: "#B933AD", entry: 3 },
     pol: { letter: "P", name: "Public Sector", hex: "#EE352E", entry: 5 }
   };
@@ -245,8 +246,8 @@
 
   /* Current active line key for the front-car route bullet */
   function lineForPos(pos) {
-    if (stopLen.length < 9) return "mea";
-    if (pos < stopLen[1] - 4) return "mea";
+    if (stopLen.length < 9) return "it";
+    if (pos < stopLen[1] - 4) return "it";
     if (pos < stopLen[4] - 4) return "tel";
     if (pos < stopLen[6] + 6) return "geo";
     if (pos < stopLen[7] + 6) return "pol";

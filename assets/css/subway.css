@@ -851,3 +851,8 @@
     display: none !important;
   }
 }
+
+/* spur stops shared by two lines draw as a short pill across both */
+.thread[data-theme="day"] .sw-pstop rect:not(.sw-hit) { fill: #141414; stroke: #FFFFFF; stroke-width: 2; }
+.thread[data-theme="day"] .sw-pstop a:hover rect:not(.sw-hit),
+.thread[data-theme="day"] .sw-pstop a:focus-visible rect:not(.sw-hit) { fill: #0039A6; }

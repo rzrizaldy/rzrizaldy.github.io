@@ -49,25 +49,26 @@
    * Day Vignelli NYC Subway Car Strip Map (<= 900px & reduced motion)
    * ===================================================================== */
   var ROUTE_LINES = {
-    M: { letter: "E", name: "Econometrics", color: "#0039A6" },
+    I: { letter: "I", name: "Information Technology", color: "#0039A6" },
+    M: { letter: "E", name: "Econometrics", color: "#996633" },
     T: { letter: "C", name: "Consumer Insight", color: "#FF6319" },
     G: { letter: "G", name: "Geospatial", color: "#00933C" },
     A: { letter: "A", name: "AI & Agents", color: "#B933AD" },
     P: { letter: "P", name: "Public Sector", color: "#EE352E" }
   };
 
-  var LEGEND_ORDER = ["G", "T", "M", "A", "P"];
+  var LEGEND_ORDER = ["G", "T", "I", "M", "A", "P"];
 
   var STATION_ROUTES = [
-    ["M"],            /* 0: ITB */
-    ["M", "T"],       /* 1: Lazada */
-    ["T", "G"],       /* 2: Consultative Insight */
-    ["T", "M", "A"],  /* 3: Data Scientist */
-    ["T", "G"],       /* 4: EcoFlow */
-    ["G", "A", "P"],  /* 5: Carnegie Mellon */
-    ["G", "A", "P"],  /* 6: URA */
-    ["T", "A", "P"],  /* 7: Vitamin Bob */
-    ["G", "A", "P"]   /* 8: Next */
+    ["I"],                      /* 0: ITB */
+    ["I", "T"],                 /* 1: Lazada */
+    ["T", "G"],                 /* 2: Consultative Insight */
+    ["T", "I", "A"],            /* 3: Data Scientist */
+    ["T", "G"],                 /* 4: EcoFlow */
+    ["G", "A", "P", "I", "M"],  /* 5: Carnegie Mellon */
+    ["G", "A", "P", "I", "M"],  /* 6: URA */
+    ["T", "A", "P", "I"],       /* 7: Vitamin Bob */
+    ["G", "A", "P"]             /* 8: Next */
   ];
 
   var stripEntries = [];

@@ -85,11 +85,11 @@
   ];
 
   var nodes = [
-    { n: "Bandung", s: "ITB · 2014", lat: -6.91, lon: 107.61, c: "#0039A6", b: ["E"] },
-    { n: "Jakarta", s: "Lazada · Telkomsel", lat: -6.21, lon: 106.85, c: "#FF6319", b: ["C", "E", "G", "A"] },
+    { n: "Bandung", s: "ITB · 2014", lat: -6.91, lon: 107.61, c: "#0039A6", b: ["I"] },
+    { n: "Jakarta", s: "Lazada · Telkomsel", lat: -6.21, lon: 106.85, c: "#FF6319", b: ["C", "I", "G", "A"] },
     { n: "Singapore", s: "Singtel · EcoFlow", lat: 1.35, lon: 103.82, c: "#FF6319", b: ["C", "G"] },
-    { n: "Pittsburgh", s: "CMU · URA", lat: 40.44, lon: -80.0, c: "#00933C", b: ["G", "A", "P"] },
-    { n: "Seoul", s: "World Bank · Winner", lat: 37.57, lon: 126.98, c: "#EE352E", b: ["C", "A", "P"] }
+    { n: "Pittsburgh", s: "CMU · URA", lat: 40.44, lon: -80.0, c: "#00933C", b: ["G", "A", "P", "I", "E"] },
+    { n: "Seoul", s: "World Bank · Winner", lat: 37.57, lon: 126.98, c: "#EE352E", b: ["C", "A", "P", "I"] }
   ];
   nodes.forEach(function (n) {
     n.rgbArr = hexToRgbArr(n.c);
@@ -97,13 +97,13 @@
   });
 
   var arcs = [[0, 1], [1, 2], [1, 3], [3, 4]];
-  var BULLET = { G: "#00933C", C: "#FF6319", E: "#0039A6", A: "#B933AD", P: "#EE352E" };
+  var BULLET = { G: "#00933C", C: "#FF6319", I: "#0039A6", E: "#996633", A: "#B933AD", P: "#EE352E" };
   var LABEL_FONT = "700 12px 'Helvetica Neue', Helvetica, Arial, sans-serif";
   var SUB_FONT = "400 10px 'Helvetica Neue', Helvetica, Arial, sans-serif";
   var resumeAt = 0;
 
   var views = {
-    pgh: { lat: 40.44, lon: -80.0, k: 16, hud: "Pittsburgh" },
+    pgh: { lat: 40.45, lon: -79.99, k: 330, hud: "Pittsburgh" },
     route: { lat: 62, lon: -170, k: 1, hud: "Jakarta → Pittsburgh" },
     java: { lat: -6.6, lon: 107.2, k: 9, hud: "Bandung · Jakarta" },
     globe: { lat: 18, lon: 40, k: 0.95, hud: "Every Stop" }
@@ -115,11 +115,13 @@
   var touring = !RM;
   var view = "pgh";
 
-  var cam = { lat: 40.44, lon: -80.0, k: 16 };
+  var cam = { lat: 40.45, lon: -79.99, k: 330 };
   var flight = null;
 
   var dots = [];
   var java = [];
+  var pghDots = [];
+  var pghRivers = [];
   var W = 0;
   var H = 0;
   var dpr = 1;
@@ -768,6 +770,7 @@
 
       /* landmass dot matrix modulated subtly by world-space solar illumination (3 lit tiers x 3 angle tiers) */
       var sz = Math.min(1.45 + (k - 1) * 0.12, 2.5);
+      var coarseFade = 1 - smoothstep(50, 140, k);
       var dotBuckets = [[], [], [], [], [], [], [], [], []];
       for (var i = 0; i < dots.length; i++) {
         var dp = proj(dots[i][0], dots[i][1], R);
@@ -793,7 +796,7 @@
         for (var ct = 0; ct < 3; ct++) {
           var bList = dotBuckets[lt * 3 + ct];
           if (!bList.length) continue;
-          g.fillStyle = colPrefix + (tierAlphaBase[lt] + ct * tierAlphaStep[lt]).toFixed(3) + ")";
+          g.fillStyle = colPrefix + ((tierAlphaBase[lt] + ct * tierAlphaStep[lt]) * coarseFade).toFixed(3) + ")";
           g.beginPath();
           for (var j = 0; j < bList.length; j++) {
             var d = bList[j];
@@ -804,7 +807,7 @@
       }
 
       /* smooth high-res Java landmass dots fade-in on regional zoom */
-      var javaFade = smoothstep(2.4, 4.4, k);
+      var javaFade = smoothstep(2.4, 4.4, k) * coarseFade;
       if (javaFade > 0.01 && java.length) {
         var jBuckets = [[], [], [], []];
         for (var ji = 0; ji < java.length; ji++) {
@@ -821,6 +824,42 @@
             g.rect(jd.x - sz / 2, jd.y - sz / 2, sz, sz);
           }
           g.fill();
+        }
+      }
+
+      /* city scale: Pittsburgh at ~500 m spacing, rivers left as gaps and traced in teal (OpenStreetMap) */
+      var pghFade = smoothstep(40, 120, k);
+      if (pghFade > 0.01 && pghDots.length) {
+        var pBuckets = [[], [], [], []];
+        for (var pi = 0; pi < pghDots.length; pi++) {
+          var pp2 = proj(pghDots[pi][0], pghDots[pi][1], R);
+          if (pp2.c <= 0.01 || pp2.x < -4 || pp2.y < -4 || pp2.x > W + 4 || pp2.y > H + 4) continue;
+          pBuckets[Math.min(3, Math.floor(pp2.c * 4))].push(pp2);
+        }
+        for (var pb = 0; pb < 4; pb++) {
+          if (!pBuckets[pb].length) continue;
+          g.fillStyle = "rgba(206,219,222," + ((0.16 + pb * 0.16) * pghFade).toFixed(3) + ")";
+          g.beginPath();
+          for (var pj = 0; pj < pBuckets[pb].length; pj++) {
+            var pd = pBuckets[pb][pj];
+            g.rect(pd.x - sz / 2, pd.y - sz / 2, sz, sz);
+          }
+          g.fill();
+        }
+        g.strokeStyle = "rgba(24,157,156," + (0.55 * pghFade).toFixed(3) + ")";
+        g.lineWidth = 2;
+        g.lineJoin = "round";
+        for (var ri = 0; ri < pghRivers.length; ri++) {
+          var rline = pghRivers[ri];
+          g.beginPath();
+          var ron = false;
+          for (var rj = 0; rj < rline.length; rj++) {
+            var rp = proj(rline[rj][0], rline[rj][1], R);
+            if (rp.c <= 0.01) { ron = false; continue; }
+            if (ron) g.lineTo(rp.x, rp.y); else g.moveTo(rp.x, rp.y);
+            ron = true;
+          }
+          g.stroke();
         }
       }
 
@@ -1424,6 +1463,8 @@
     .then(function (d) {
       dots = prepDots(d.d || []);
       java = d.j || [];
+      pghDots = d.p || [];
+      pghRivers = d.r || [];
       if (RM) renderStatic();
     })
     .catch(function () {});
