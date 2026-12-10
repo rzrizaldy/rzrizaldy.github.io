@@ -402,7 +402,9 @@ footer a {
 }
 .hire-city .lamp{animation:isoLamp 2.4s ease-in-out infinite alternate}
 @keyframes isoLamp{from{fill-opacity:.65}to{fill-opacity:1}}
-@media (prefers-reduced-motion: reduce){.iso-train,.hire-city .lamp{animation:none}}
+.hire-city .jet{transform-box:fill-box;transform-origin:50% 100%;animation:isoJet 2.8s ease-in-out infinite alternate}
+@keyframes isoJet{from{transform:scaleY(.82)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){.iso-train,.hire-city .lamp,.hire-city .jet{animation:none}}
 
 /* Hero: domains and skills shown with the metro line bullets */
 .caps-lines{display:flex;flex-direction:column;gap:10px}
