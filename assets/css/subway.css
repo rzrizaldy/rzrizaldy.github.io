@@ -618,6 +618,11 @@
   transition: opacity 240ms ease;
 }
 
+.thread[data-theme="day"] .sw-st .yr .org {
+  font-weight: 700;
+  fill: #141414;
+}
+
 .thread[data-theme="day"].subway-on .sw-st:not(.lit) .nm {
   opacity: 0.72;
 }
