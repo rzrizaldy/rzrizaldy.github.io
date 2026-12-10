@@ -99,7 +99,7 @@
   var arcs = [[0, 1], [1, 2], [1, 3], [3, 4]];
 
   var views = {
-    pgh: { lat: 40.44, lon: -80.0, k: 16, hud: "PITTSBURGH · THREE RIVERS" },
+    pgh: { lat: 40.44, lon: -80.0, k: 16, hud: "PITTSBURGH" },
     route: { lat: 62, lon: -170, k: 1, hud: "JAKARTA → PITTSBURGH" },
     java: { lat: -6.6, lon: 107.2, k: 9, hud: "BANDUNG · JAKARTA" },
     globe: { lat: 18, lon: 40, k: 0.95, hud: "EVERY DOT" }
@@ -124,7 +124,7 @@
 
   var drag = null;
   var visible = true;
-  var topoA = 1;
+  var topoA = 0;
   var lastHud = 0;
   var rafId = 0;
   var last = performance.now();
@@ -345,11 +345,10 @@
   }
 
   function updateTopo() {
-    var distPgh = angDist(cam, views.pgh);
-    var zoomFade = smoothstep(5.5, 13.5, cam.k);
-    var distFade = 1 - smoothstep(1.2, 5.5, distPgh);
-    topoA = zoomFade * distFade;
-    topo.style.opacity = topoA.toFixed(3);
+    /* Pittsburgh now uses the same dense land dots as Java and Sumatra, no terrain image. */
+    topoA = 0;
+    if (!topo) return;
+    topo.style.opacity = "0";
     if (!RM && topoA > 0.005 && topoA < 0.999) {
       var sc = 1 + (1 - topoA) * 0.04;
       topo.style.transform = "scale(" + sc.toFixed(4) + ")";
