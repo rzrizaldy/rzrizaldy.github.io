@@ -1,15 +1,47 @@
-/* Knowledge metro: lines are kinds of knowledge, stations are stops on the CV. */
-.subway {
+/* Day Knowledge Metro — Massimo Vignelli 1972 NYC Subway diagram aesthetic.
+ * Strictly scoped to .thread[data-theme="day"] so zero styles leak into Night sections.
+ * Desktop (> 900px) diagram + reduced-motion static view only. */
+
+.thread[data-theme="day"] .subway {
   display: none;
   position: relative;
+  background: #FFFFFF;
+  color: #141414;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  --sw-pad: clamp(20px, 3vw, 48px);
 }
 
-.thread.subway-on .subway {
+.thread[data-theme="day"].subway-on {
+  padding-top: 0;
+  background: #FFFFFF;
+  color: #141414;
+}
+
+.thread[data-theme="day"].subway-static {
+  padding-top: 0;
+}
+
+.thread[data-theme="day"].subway-on .subway {
   display: block;
   height: 520vh;
 }
 
-.thread.subway-on .dots-wrap {
+/* Keep #thread-h and #dots-wrap screen-reader accessible while pinned desktop metro is active */
+.thread[data-theme="day"].subway-on .thread-head,
+.thread[data-theme="day"].subway-static .thread-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.thread[data-theme="day"].subway-on .dots-wrap {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -19,7 +51,7 @@
   white-space: nowrap;
 }
 
-.thread.subway-on .dots-wrap:focus-within {
+.thread[data-theme="day"].subway-on .dots-wrap:focus-within {
   position: fixed;
   left: 16px;
   bottom: 16px;
@@ -34,628 +66,788 @@
   z-index: 60;
 }
 
-.thread.subway-on .dots-wrap:focus-within .rail-bg,
-.thread.subway-on .dots-wrap:focus-within .rail-fill,
-.thread.subway-on .dots-wrap:focus-within .rail-head,
-.thread.subway-on .dots-wrap:focus-within .dot:not(:focus-within),
-.thread.subway-on .dots-wrap:focus-within .dot .when,
-.thread.subway-on .dots-wrap:focus-within .dot .pin,
-.thread.subway-on .dots-wrap:focus-within .dot h3,
-.thread.subway-on .dots-wrap:focus-within .dot p {
+.thread[data-theme="day"].subway-on .dots-wrap:focus-within .rail-bg,
+.thread[data-theme="day"].subway-on .dots-wrap:focus-within .rail-fill,
+.thread[data-theme="day"].subway-on .dots-wrap:focus-within .rail-head,
+.thread[data-theme="day"].subway-on .dots-wrap:focus-within .dot:not(:focus-within),
+.thread[data-theme="day"].subway-on .dots-wrap:focus-within .dot .when,
+.thread[data-theme="day"].subway-on .dots-wrap:focus-within .dot .pin,
+.thread[data-theme="day"].subway-on .dots-wrap:focus-within .dot h3,
+.thread[data-theme="day"].subway-on .dots-wrap:focus-within .dot p {
   display: none;
 }
 
-.thread.subway-on .dots-wrap:focus-within .dot .body {
+.thread[data-theme="day"].subway-on .dots-wrap:focus-within .dot .body {
   padding: 0;
   transform: none;
 }
 
-.thread.subway-on .dots-wrap .dot .body a:focus,
-.thread.subway-on .dots-wrap .dot .body a:focus-visible {
+.thread[data-theme="day"].subway-on .dots-wrap .dot .body a:focus,
+.thread[data-theme="day"].subway-on .dots-wrap .dot .body a:focus-visible {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   padding: 10px 18px;
-  background: #FFFFFF;
-  color: #141414;
-  border: 1px solid #141414;
+  background: #141414;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
   border-radius: 0;
-  outline: 2px solid var(--teal);
-  outline-offset: 3px;
+  outline: 2px solid #0039A6;
+  outline-offset: 2px;
   text-decoration: none;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 15px;
   font-weight: 700;
   transition: none;
 }
 
-.thread.subway-on .thread-head {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.thread.subway-on {
-  padding-top: 0;
-}
-
-.sw-stage {
+/* Sticky full-viewport Day poster frame */
+.thread[data-theme="day"] .sw-stage {
   position: sticky;
   top: 0;
   height: 100vh;
   overflow: hidden;
-  background: var(--ground);
+  background: #FFFFFF;
+  color: #141414;
   display: flex;
   flex-direction: column;
-  padding: clamp(28px, 4.2vh, 52px) var(--edge) 24px;
   box-sizing: border-box;
-  gap: 16px;
 }
 
-.sw-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: clamp(24px, 3vw, 48px);
+/* 1. Black Vignelli Title Bar */
+.thread[data-theme="day"] .sw-titlebar {
   flex: 0 0 auto;
-  position: relative;
-  z-index: 2;
-}
-
-.sw-map {
-  flex: 1 1 auto;
-  min-height: 0;
   width: 100%;
-  display: block;
-}
-
-/* 5 knowledge lines: dim topology base + progressive energized overlay */
-.sw-line {
-  fill: none;
-  stroke-width: 13;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.thread.subway-on .sw-line-base {
-  opacity: 0.34;
-  transition: opacity 0.45s ease;
-}
-
-.sw-line-live {
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    stroke-dashoffset 0.78s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.32s ease,
-    stroke-width 0.24s ease;
-}
-
-.sw-line-live.is-powered {
-  opacity: 1;
-}
-
-.sw-line-live.sw-line-surge {
-  animation: swLineSurge 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes swLineSurge {
-  0% {
-    stroke-width: 13;
-    opacity: 1;
-  }
-  34% {
-    stroke-width: 16.5;
-    opacity: 1;
-  }
-  100% {
-    stroke-width: 13;
-    opacity: 1;
-  }
-}
-
-/* Route trace & interchange transfer sweep */
-.sw-trace {
-  fill: none;
-  stroke: #FFFFFF;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.92;
-}
-
-.sw-transfer {
-  fill: none;
-  stroke-width: 9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.sw-transfer.is-sweeping {
-  opacity: 0.96;
-  transition:
-    stroke-dashoffset 460ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 220ms ease;
-}
-
-.sw-transfer.is-fading {
-  opacity: 0;
-  transition: opacity 280ms ease;
-}
-
-.sw-transfer-head {
-  fill: none;
-  stroke: #FFFFFF;
-  stroke-width: 5;
-  stroke-linecap: round;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Stations & arrival ring pulse */
-.sw-st circle,
-.sw-st rect {
-  fill: var(--ground);
-  stroke: #FFFFFF;
-  stroke-width: 7;
-  transition:
-    fill 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    stroke 0.25s ease;
-}
-
-.sw-st .nm {
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: 34px;
-  fill: #FFFFFF;
-  transition: opacity 0.35s ease, fill 0.35s ease;
-}
-
-.sw-st .yr {
-  font-family: var(--sans);
-  font-size: 24px;
-  fill: var(--subtle);
-  transition: opacity 0.35s ease, fill 0.35s ease;
-}
-
-.sw-st:not(.lit) .nm {
-  opacity: 0.72;
-}
-
-.sw-st:not(.lit) .yr {
-  fill: #9A9A9A;
-  opacity: 1;
-}
-
-.sw-st.lit .nm,
-.sw-st.lit .yr {
-  opacity: 1;
-}
-
-.sw-st.lit circle,
-.sw-st.lit rect {
-  fill: #FFFFFF;
-}
-
-.sw-st.here circle,
-.sw-st.here rect {
-  stroke: var(--teal);
-}
-
-.sw-pulse {
-  fill: none;
-  stroke-width: 7;
-  opacity: 0;
-  pointer-events: none;
-  transform-origin: 0 0;
-  animation: swStationPulse 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes swStationPulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.92;
-    stroke-width: 7;
-  }
-  100% {
-    transform: scale(2.15);
-    opacity: 0;
-    stroke-width: 1.5;
-  }
-}
-
-/* Under-construction terminus (Next) */
-.sw-st.planned circle {
-  stroke-dasharray: 10 8;
-  fill: var(--ground);
-  animation:
-    swPlannedDash 2.4s linear infinite,
-    swPlannedBreath 2.8s ease-in-out infinite;
-}
-
-.sw-st.planned.lit circle {
-  fill: var(--ground);
-}
-
-.sw-st.planned .sw-planned-outer {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.45);
-  stroke-width: 3;
-  stroke-dasharray: 6 10;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease, stroke 0.3s ease;
-  animation: swPlannedOuter 4.2s linear infinite;
-}
-
-.sw-st.planned.lit .sw-planned-outer {
-  opacity: 0.65;
-}
-
-.sw-st.planned.here .sw-planned-outer {
-  opacity: 0.92;
-  stroke: var(--teal);
-}
-
-@keyframes swPlannedDash {
-  to {
-    stroke-dashoffset: -18;
-  }
-}
-
-@keyframes swPlannedBreath {
-  0%, 100% {
-    stroke-opacity: 0.64;
-  }
-  50% {
-    stroke-opacity: 1;
-  }
-}
-
-@keyframes swPlannedOuter {
-  to {
-    stroke-dashoffset: 16;
-  }
-}
-
-/* Articulated 3-car train, couplers, headlight beam & doors */
-.sw-train .sw-coupler {
-  stroke: #767676;
-  stroke-width: 10;
-  stroke-linecap: butt;
-}
-
-.sw-train rect.car {
-  fill: #FFFFFF;
-}
-
-.sw-train rect.win {
-  fill: #141414;
-  transition: fill 120ms ease;
-}
-
-.sw-train .sw-lamp {
-  fill: #FFFFFF;
-}
-
-.sw-train .sw-headlight {
-  opacity: 0.48;
-  transition: opacity 220ms ease;
-  pointer-events: none;
-}
-
-.sw-train.is-moving .sw-headlight {
-  opacity: 1;
-}
-
-.sw-train.doors-open rect.win {
-  animation: swDoorCadence 720ms ease both;
-}
-
-@keyframes swDoorCadence {
-  0%, 6% {
-    fill: #141414;
-  }
-  11%, 19% {
-    fill: #E0374A;
-  }
-  24%, 29% {
-    fill: #141414;
-  }
-  34%, 72% {
-    fill: #189D9C;
-  }
-  77%, 85% {
-    fill: #E0374A;
-  }
-  92%, 100% {
-    fill: #141414;
-  }
-}
-
-/* Header & legend */
-.sw-head {
-  flex: 1 1 520px;
-  max-width: 640px;
+  background: #141414;
+  color: #FFFFFF;
+  padding: clamp(8px, 1.15vh, 14px) var(--sw-pad) clamp(9px, 1.25vh, 15px);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 2px;
 }
 
-.sw-head h2 {
+.thread[data-theme="day"] .sw-title {
   margin: 0;
-  font-size: clamp(30px, 3.2vw, 46px);
-  line-height: 1.05;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(30px, min(3.6vw, 5.2vh), 52px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+  color: #FFFFFF;
 }
 
-.sw-head p {
+.thread[data-theme="day"] .sw-sub {
   margin: 0;
-  font-size: 17px;
-  line-height: 1.55;
-  color: var(--muted);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(14px, min(1.5vw, 2.2vh), 22px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+  color: #FFFFFF;
 }
 
-.sw-legend {
+/* 2. Three-column White Key Strip */
+.thread[data-theme="day"] .sw-keystrip {
+  flex: 0 0 auto;
+  background: #FFFFFF;
+  padding: clamp(7px, 0.9vh, 11px) var(--sw-pad) clamp(7px, 0.9vh, 11px);
+  border-bottom: 1px solid #E2E2DE;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1.02fr) minmax(max-content, 1.05fr) minmax(420px, 2.15fr);
+  gap: clamp(16px, 1.8vw, 28px);
+  align-items: start;
+}
+
+.thread[data-theme="day"] .sw-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.thread[data-theme="day"] .sw-col-h {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: #141414;
+  padding-bottom: 4px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid #141414;
+}
+
+/* Knowledge Lines legend */
+.thread[data-theme="day"] .sw-legend {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  font-size: 14px;
-  color: var(--muted);
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: start;
+  gap: 5px 12px;
 }
 
-.sw-legend li {
+.thread[data-theme="day"] .sw-legend li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: #9A9A9A;
-  transition: color 0.25s ease;
-}
-
-.sw-legend li.is-powered {
-  color: var(--muted);
-}
-
-.sw-legend li.is-serving {
-  color: var(--ink);
-}
-
-.sw-legend i {
-  width: 28px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--c);
-  opacity: 0.88;
-  display: block;
-  transform-origin: center;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-}
-
-.sw-legend li.is-powered i,
-.sw-legend li.is-serving i {
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.2;
+  font-weight: 400;
+  color: #5E5E5E;
   opacity: 1;
+  white-space: nowrap;
+  transition: color 220ms ease;
 }
 
-.sw-legend li.is-serving i {
+.thread[data-theme="day"] .sw-legend li.is-powered {
+  opacity: 1;
+  color: #141414;
+}
+
+.thread[data-theme="day"] .sw-legend li.is-serving {
+  opacity: 1;
+  color: #141414;
+  font-weight: 700;
+}
+
+.thread[data-theme="day"] .sw-lbar {
+  width: 14px;
+  height: 5px;
+  background: var(--c);
+  display: block;
+  flex: 0 0 14px;
+  opacity: 1;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.thread[data-theme="day"] .sw-legend li.is-serving .sw-lbar {
   transform: scaleY(1.35);
 }
 
-.sw-legend li.is-surging i {
-  animation: swLegendSurge 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.thread[data-theme="day"] .sw-lbul {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #FFFFFF;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  flex: 0 0 20px;
+  display: inline-block;
+  opacity: 1;
+  transition: opacity 220ms ease;
 }
 
-@keyframes swLegendSurge {
-  0% {
-    transform: scaleX(1) scaleY(1.35);
-  }
-  35% {
-    transform: scaleX(1.16) scaleY(1.75);
-  }
-  100% {
-    transform: scaleX(1) scaleY(1.35);
-  }
+.thread[data-theme="day"].subway-on .sw-legend li:not(.is-powered) .sw-lbar,
+.thread[data-theme="day"].subway-on .sw-legend li:not(.is-powered) .sw-lbul {
+  opacity: 0.45;
 }
 
-/* Station card: flat #141414 ground, square corners, 120ms inner crossfade */
-.sw-card {
-  flex: 0 0 min(420px, 38vw);
-  align-self: flex-start;
-  background: var(--ground);
-  border: 1px solid var(--line);
+/* Symbol Key column */
+.thread[data-theme="day"] .sw-keylist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 8px 14px;
+}
+
+.thread[data-theme="day"] .sw-keylist li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: #141414;
+  white-space: nowrap;
+}
+
+.thread[data-theme="day"] .sw-keylist svg {
+  flex: 0 0 24px;
+  display: block;
+}
+
+/* Now Arriving — Black NYC Platform Countdown Card */
+.thread[data-theme="day"] .sw-card {
+  background: #141414;
+  color: #FFFFFF;
   border-radius: 0;
-  padding: 18px 20px;
-  min-height: 152px;
+  padding: 9px 13px;
+  min-height: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-.sw-card-inner {
+.thread[data-theme="day"] .sw-card-inner {
+  width: 100%;
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
-  gap: 16px;
+  align-items: center;
+  gap: 12px;
   opacity: 1;
   transition: opacity 60ms ease;
 }
 
-.sw-card-inner.is-fading {
+.thread[data-theme="day"] .sw-card-inner.is-fading {
   opacity: 0;
 }
 
-.sw-card-body {
+.thread[data-theme="day"] .sw-card-media {
+  flex: 0 0 136px;
+  width: 136px;
+  height: 85px;
+  aspect-ratio: 16 / 10;
+  display: block;
+  object-fit: cover;
+  border: 1px solid #3A3A3A;
+  border-radius: 0;
+  background: #1D1D1D;
+}
+
+.thread[data-theme="day"] .sw-card-body {
   flex: 1 1 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 }
 
-.sw-card .meta {
-  font-size: 14px;
-  color: var(--subtle);
-}
-
-.sw-card h3 {
-  margin: 0;
-  font-size: 21px;
-  line-height: 1.2;
-  color: var(--ink);
-}
-
-.sw-card p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.48;
-  color: var(--muted);
-}
-
-.sw-card .lines {
+.thread[data-theme="day"] .sw-card-head {
   display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 4px;
-  padding: 0;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
-.sw-card .lines span {
-  font-size: 12px;
-  padding: 3px 8px;
-  border: 1px solid var(--c);
-  border-radius: 0;
-  color: var(--ink);
+.thread[data-theme="day"] .sw-card-bullets {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
 }
 
-.sw-card a {
+.thread[data-theme="day"] .sw-card-bul {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #FFFFFF;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  display: inline-block;
+}
+
+.thread[data-theme="day"] .sw-card .meta {
+  font-size: 11.5px;
+  line-height: 1.2;
+  color: #CCCCCC;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thread[data-theme="day"] .sw-card-title {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 15px;
   font-weight: 700;
-  border-radius: 0;
+  line-height: 1.15;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thread[data-theme="day"] .sw-card p {
+  margin: 0;
+  font-size: 11.75px;
+  line-height: 1.3;
+  color: #E4E4E4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.thread[data-theme="day"] .sw-card .sw-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   align-self: flex-start;
 }
 
-/* Station poster thumbnail (16:10, 480x300 aspect, square corners) */
-.sw-card-media {
-  flex: 0 0 168px;
-  width: 168px;
-  height: auto;
-  aspect-ratio: 16 / 10;
-  display: block;
-  object-fit: cover;
-  border: 1px solid var(--line);
-  border-radius: 0;
-  background: var(--raised);
-}
-
-.sw-card:has(.sw-card-media) {
-  flex: 0 0 min(560px, 46vw);
+.thread[data-theme="day"] .sw-card .sw-card-cta:hover {
+  color: #CCCCCC;
 }
 
 @media (max-width: 1160px) {
-  .sw-card-media {
-    display: none;
+  .thread[data-theme="day"] .sw-keystrip {
+    grid-template-columns: max-content max-content minmax(280px, 1fr);
+    gap: clamp(14px, 2vw, 22px);
   }
 
-  .sw-card:has(.sw-card-media) {
-    flex: 0 0 min(380px, 44vw);
+  .thread[data-theme="day"].subway-static .sw-keystrip {
+    grid-template-columns: max-content max-content;
+    gap: 28px;
+  }
+
+  .thread[data-theme="day"] .sw-legend {
+    gap: 5px 10px;
+  }
+
+  .thread[data-theme="day"] .sw-legend li {
+    font-size: 11.5px;
+    gap: 5px;
+  }
+
+  .thread[data-theme="day"] .sw-lbar {
+    width: 10px;
+    flex-basis: 10px;
+  }
+
+  .thread[data-theme="day"] .sw-lbul {
+    width: 18px;
+    height: 18px;
+    font-size: 10.5px;
+    line-height: 18px;
+    flex-basis: 18px;
+  }
+
+  .thread[data-theme="day"] .sw-keylist {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .thread[data-theme="day"] .sw-keylist li {
+    font-size: 11.5px;
+    gap: 6px;
+  }
+
+  .thread[data-theme="day"] .sw-card-media {
+    display: none;
   }
 }
 
-/* Pause all animations cleanly when off-screen or document hidden */
-.subway.is-paused *,
-.subway.is-paused *::before,
-.subway.is-paused *::after {
+/* 3. Diagram Canvas */
+.thread[data-theme="day"] .sw-canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  padding: 2px var(--sw-pad) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.thread[data-theme="day"] .sw-map {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+/* Landmasses, Seoul pocket & white rivers */
+.thread[data-theme="day"] .sw-land {
+  fill: #E9E9E6;
+}
+
+.thread[data-theme="day"] .sw-land-pocket {
+  fill: #DCDCD8;
+}
+
+.thread[data-theme="day"] .sw-river {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 26;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Vignelli Typography inside SVG */
+.thread[data-theme="day"] .sw-district {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  fill: #141414;
+  letter-spacing: -0.025em;
+}
+
+.thread[data-theme="day"] .sw-water {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 400;
+  fill: #737373;
+}
+
+/* 5 Knowledge Lines: 35% untravelled tint -> 100% saturated live draw-in */
+.thread[data-theme="day"] .sw-line {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.thread[data-theme="day"].subway-on .sw-line-base {
+  opacity: 0.35;
+  transition: opacity 360ms ease;
+}
+
+.thread[data-theme="day"] .sw-line-live {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    stroke-dashoffset 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease;
+}
+
+.thread[data-theme="day"] .sw-line-live.is-powered {
+  opacity: 1;
+}
+
+/* Dashed extension from G bullet to Next under-construction station */
+.thread[data-theme="day"] .sw-ext-dashed {
+  fill: none;
+  stroke-width: 4;
+  stroke-dasharray: 5 5;
+  stroke-linecap: butt;
+  opacity: 0.35;
+  transition: opacity 320ms ease;
+}
+
+.thread[data-theme="day"] .sw-ext-dashed.is-powered,
+.thread[data-theme="day"].subway-static .sw-ext-dashed {
+  opacity: 1;
+}
+
+/* Free out-of-system transfer dashed connector between Vitamin Bob and G express branch */
+.thread[data-theme="day"] .sw-xfer-link {
+  fill: none;
+  stroke: #141414;
+  stroke-width: 2.5;
+  stroke-dasharray: 4 4;
+  opacity: 0.45;
+}
+
+/* Route path is purely a geometric guide for the train on the Day map */
+.thread[data-theme="day"] .sw-trace {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+
+/* Route bullets (30px diameter, r=15) at each end of a line */
+.thread[data-theme="day"] .sw-bullet {
+  opacity: 0.35;
+  transition: opacity 300ms ease;
+}
+
+.thread[data-theme="day"] .sw-bullet.is-powered,
+.thread[data-theme="day"].subway-static .sw-bullet {
+  opacity: 1;
+}
+
+.thread[data-theme="day"] .sw-bullet circle {
+  stroke: #FFFFFF;
+  stroke-width: 1.5;
+}
+
+.thread[data-theme="day"] .sw-bullet text {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  fill: #FFFFFF;
+}
+
+/* 9 Career Stations: white fill, 3px #141414 stroke */
+.thread[data-theme="day"] .sw-st circle,
+.thread[data-theme="day"] .sw-st rect {
+  fill: #FFFFFF;
+  stroke: #141414;
+  stroke-width: 3;
+  transition: stroke-width 220ms ease;
+}
+
+.thread[data-theme="day"] .sw-st.here circle,
+.thread[data-theme="day"] .sw-st.here rect {
+  stroke-width: 3.8;
+}
+
+.thread[data-theme="day"] .sw-st.planned circle {
+  fill: #FFFFFF;
+  stroke: #141414;
+  stroke-width: 3;
+  stroke-dasharray: 5 4;
+}
+
+.thread[data-theme="day"] .sw-st .nm {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  fill: #141414;
+  transition: opacity 240ms ease;
+}
+
+.thread[data-theme="day"] .sw-st .yr {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  fill: #5E5E5E;
+  transition: opacity 240ms ease;
+}
+
+.thread[data-theme="day"].subway-on .sw-st:not(.lit) .nm {
+  opacity: 0.72;
+}
+
+.thread[data-theme="day"] .sw-st.lit .nm,
+.thread[data-theme="day"] .sw-st .yr {
+  opacity: 1;
+}
+
+/* Crisp station arrival pulse */
+.thread[data-theme="day"] .sw-pulse {
+  fill: none;
+  stroke-width: 3;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  animation: swDayPulse 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes swDayPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+    stroke-width: 3.5;
+  }
+  100% {
+    transform: scale(1.95);
+    opacity: 0;
+    stroke-width: 1;
+  }
+}
+
+/* 12 Project Stops on branches: 12px solid #141414 dot + 13px regular Helvetica */
+.thread[data-theme="day"] .sw-pstop circle {
+  fill: #141414;
+  transition: transform 180ms ease, fill 180ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.thread[data-theme="day"] .sw-pstop text {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  fill: #141414;
+}
+
+.thread[data-theme="day"] .sw-pstop a {
+  cursor: pointer;
+  outline: none;
+}
+
+.thread[data-theme="day"] .sw-pstop .sw-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+.thread[data-theme="day"] .sw-pstop a text {
+  text-decoration: underline;
+  text-decoration-color: rgba(20, 20, 20, 0.34);
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
+.thread[data-theme="day"] .sw-pstop a:hover circle,
+.thread[data-theme="day"] .sw-pstop a:focus-visible circle {
+  transform: scale(1.3);
+  fill: #0039A6;
+}
+
+.thread[data-theme="day"] .sw-pstop a:hover text,
+.thread[data-theme="day"] .sw-pstop a:focus-visible text {
+  font-weight: 700;
+  text-decoration-color: #141414;
+}
+
+.thread[data-theme="day"] .sw-pstop a:focus-visible {
+  outline: 2px solid #0039A6;
+  outline-offset: 3px;
+}
+
+/* Stainless Steel NYC Subway Train (3 articulated cars) */
+.thread[data-theme="day"] .sw-train .sw-coupler {
+  stroke: #4A4E54;
+  stroke-width: 6;
+  stroke-linecap: butt;
+}
+
+.thread[data-theme="day"] .sw-train rect.car {
+  fill: #C9CDD1;
+  stroke: #565B61;
+  stroke-width: 1.25;
+}
+
+.thread[data-theme="day"] .sw-train rect.car-top {
+  fill: #E0E3E6;
+}
+
+.thread[data-theme="day"] .sw-train line.car-belt {
+  stroke: #8A9096;
+  stroke-width: 1.5;
+}
+
+.thread[data-theme="day"] .sw-train rect.win {
+  fill: #141414;
+}
+
+.thread[data-theme="day"] .sw-train rect.car-cab {
+  fill: #141414;
+}
+
+/* Sliding NYC subway doors */
+.thread[data-theme="day"] .sw-train rect.door-open {
+  fill: #141414;
+}
+
+.thread[data-theme="day"] .sw-train rect.door-leaf {
+  fill: #B8BDC2;
+  stroke: #686E74;
+  stroke-width: 0.7;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.thread[data-theme="day"] .sw-train.doors-open rect.door-l {
+  transform: translateX(-3.8px);
+}
+
+.thread[data-theme="day"] .sw-train.doors-open rect.door-r {
+  transform: translateX(3.8px);
+}
+
+/* Lit route bullet on front car */
+.thread[data-theme="day"] .sw-front-bullet circle {
+  stroke: #FFFFFF;
+  stroke-width: 1.4;
+  transition: fill 200ms ease;
+}
+
+.thread[data-theme="day"] .sw-front-bullet text {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: #FFFFFF;
+}
+
+/* 4. Vignelli Diagram Footer */
+.thread[data-theme="day"] .sw-foot {
+  flex: 0 0 auto;
+  background: #FFFFFF;
+  color: #5E5E5E;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  padding: 6px var(--sw-pad) 9px;
+  border-top: 1px solid #E8E8E4;
+}
+
+/* Pause animations cleanly when off-screen or document hidden */
+.thread[data-theme="day"] .subway.is-paused *,
+.thread[data-theme="day"] .subway.is-paused *::before,
+.thread[data-theme="day"] .subway.is-paused *::after {
   animation-play-state: paused !important;
 }
 
-/* Reduced motion: no pinning, no train; all 5 lines + legend visible, list below */
-.thread.subway-static .subway {
+/* Reduced motion: static full-color diagram, no pinning, no train, list below */
+.thread[data-theme="day"].subway-static .subway {
   display: block;
   height: auto;
 }
 
-.thread.subway-static .sw-stage {
+.thread[data-theme="day"].subway-static .sw-stage {
   position: relative;
   height: auto;
-  padding-top: 0;
-  padding-bottom: 24px;
+  overflow: visible;
 }
 
-.thread.subway-static .sw-map {
-  aspect-ratio: 2048 / 1280;
+.thread[data-theme="day"].subway-static .sw-keystrip {
+  grid-template-columns: minmax(280px, 1.2fr) minmax(260px, 1fr);
+}
+
+.thread[data-theme="day"].subway-static .sw-col-now,
+.thread[data-theme="day"].subway-static .sw-train,
+.thread[data-theme="day"].subway-static .sw-pulses,
+.thread[data-theme="day"].subway-static .sw-line-live {
+  display: none;
+}
+
+.thread[data-theme="day"].subway-static .sw-canvas {
+  padding: 12px var(--sw-pad);
+}
+
+.thread[data-theme="day"].subway-static .sw-map {
   height: auto;
+  aspect-ratio: 1440 / 965;
 }
 
-.thread.subway-static .sw-train,
-.thread.subway-static .sw-card,
-.thread.subway-static .sw-head h2,
-.thread.subway-static .sw-transfer,
-.thread.subway-static .sw-transfer-head,
-.thread.subway-static .sw-pulses {
-  display: none;
-}
-
-.thread.subway-static .sw-top {
-  display: flex;
-}
-
-.thread.subway-static .sw-head {
-  max-width: none;
-  gap: 0;
-}
-
-.thread.subway-static .sw-legend li {
-  color: var(--ink);
-}
-
-.thread.subway-static .sw-legend i {
+.thread[data-theme="day"].subway-static .sw-line-base,
+.thread[data-theme="day"].subway-static .sw-legend li {
   opacity: 1;
-}
-
-.thread.subway-static .sw-line-base {
-  opacity: 1;
-}
-
-.thread.subway-static .sw-line-live {
-  display: none;
-}
-
-.thread.subway-static .sw-st.planned circle,
-.thread.subway-static .sw-st.planned .sw-planned-outer {
-  animation: none !important;
-  stroke-opacity: 1;
+  color: #141414;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sw-line-base,
-  .sw-line-live,
-  .sw-st circle,
-  .sw-st rect,
-  .sw-st text,
-  .sw-st.planned circle,
-  .sw-st.planned .sw-planned-outer,
-  .sw-card-inner,
-  .sw-legend li,
-  .sw-legend i,
-  .sw-train .sw-headlight,
-  .sw-train rect.win {
+  .thread[data-theme="day"] .sw-line-base,
+  .thread[data-theme="day"] .sw-line-live,
+  .thread[data-theme="day"] .sw-bullet,
+  .thread[data-theme="day"] .sw-ext-dashed,
+  .thread[data-theme="day"] .sw-st circle,
+  .thread[data-theme="day"] .sw-st rect,
+  .thread[data-theme="day"] .sw-st text,
+  .thread[data-theme="day"] .sw-card-inner,
+  .thread[data-theme="day"] .sw-legend li,
+  .thread[data-theme="day"] .sw-lbar,
+  .thread[data-theme="day"] .sw-lbul,
+  .thread[data-theme="day"] .sw-train rect.door-leaf,
+  .thread[data-theme="day"] .sw-pstop circle {
     transition: none !important;
     animation: none !important;
   }
 
-  .sw-line-base {
+  .thread[data-theme="day"] .sw-line-base,
+  .thread[data-theme="day"] .sw-bullet,
+  .thread[data-theme="day"] .sw-ext-dashed {
     opacity: 1 !important;
   }
 
-  .sw-line-live,
-  .sw-transfer,
-  .sw-transfer-head,
-  .sw-pulses {
+  .thread[data-theme="day"] .sw-line-live,
+  .thread[data-theme="day"] .sw-pulses {
     display: none !important;
   }
 }

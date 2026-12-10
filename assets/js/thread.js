@@ -9,10 +9,13 @@
   if (!list || !wrap || !linesBox) return;
 
   var rmQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var smallQuery = window.matchMedia("(max-width: 900px)");
   var stackedLinesQuery = window.matchMedia("(max-width: 1160px)");
   var RM = rmQuery.matches;
+  var isSmall = smallQuery.matches;
   var isStackedLines = stackedLinesQuery.matches;
   var isSubwayOn = !!(threadEl && threadEl.classList.contains("subway-on"));
+  var isStripMap = !isSubwayOn && (isSmall || RM || !!(threadEl && threadEl.classList.contains("subway-static")));
 
   function clamp(x, a, b) {
     return Math.max(a, Math.min(b, x));
@@ -41,6 +44,206 @@
   trunkBg.className = "trunk-bg";
   trunkBg.setAttribute("aria-hidden", "true");
   trunk.insertAdjacentElement("beforebegin", trunkBg);
+
+  /* =====================================================================
+   * Day Vignelli NYC Subway Car Strip Map (<= 900px & reduced motion)
+   * ===================================================================== */
+  var ROUTE_LINES = {
+    M: { letter: "M", name: "Measurement", color: "#0039A6" },
+    T: { letter: "T", name: "Telco & Market", color: "#FF6319" },
+    G: { letter: "G", name: "Geospatial", color: "#00933C" },
+    A: { letter: "A", name: "AI & Agents", color: "#B933AD" },
+    P: { letter: "P", name: "Policy & Health", color: "#EE352E" }
+  };
+
+  var LEGEND_ORDER = ["G", "T", "M", "A", "P"];
+
+  var STATION_ROUTES = [
+    ["M"],            /* 0: ITB */
+    ["M", "T"],       /* 1: Lazada */
+    ["T", "G"],       /* 2: Consultative Insight */
+    ["T", "M", "A"],  /* 3: Data Scientist */
+    ["T", "G"],       /* 4: EcoFlow */
+    ["G", "A", "P"],  /* 5: Carnegie Mellon */
+    ["G", "A", "P"],  /* 6: URA */
+    ["T", "A", "P"],  /* 7: Vitamin Bob */
+    ["G", "A", "P"]   /* 8: Next */
+  ];
+
+  var stripEntries = [];
+  var stripLegend = null;
+
+  function setEntryOpen(entry, open) {
+    entry.open = !!open;
+    if (!isStripMap) return;
+    entry.item.classList.toggle("is-open", entry.open);
+    entry.btn.setAttribute("aria-expanded", entry.open ? "true" : "false");
+    entry.panel.classList.toggle("is-open", entry.open);
+    entry.panel.setAttribute("aria-hidden", entry.open ? "false" : "true");
+    entry.links.forEach(function (a) {
+      a.tabIndex = entry.open ? 0 : -1;
+    });
+  }
+
+  function setupStripMap() {
+    /* Compact Vignelli route key (shown only on <= 900px where diagram legend is hidden) */
+    stripLegend = document.createElement("ul");
+    stripLegend.className = "strip-legend";
+    stripLegend.setAttribute("aria-label", "Knowledge lines");
+    LEGEND_ORDER.forEach(function (key) {
+      var meta = ROUTE_LINES[key];
+      var li = document.createElement("li");
+      var disc = document.createElement("span");
+      disc.className = "strip-bullet strip-bullet-sm";
+      disc.style.setProperty("--b", meta.color);
+      disc.setAttribute("aria-hidden", "true");
+      disc.textContent = meta.letter;
+      var txt = document.createElement("span");
+      txt.textContent = meta.name;
+      li.appendChild(disc);
+      li.appendChild(txt);
+      stripLegend.appendChild(li);
+    });
+    wrap.insertBefore(stripLegend, list);
+
+    /* Enhance each station <li> while preserving exact subway.js selectors (.when span, h3, p, .body a) */
+    items.forEach(function (item, idx) {
+      var when = item.querySelector(".when");
+      var pin = item.querySelector(".pin");
+      var body = item.querySelector(".body");
+      var h3 = body && body.querySelector("h3");
+      var p = body && body.querySelector("p");
+      if (!when || !body || !h3 || !p) return;
+
+      item.setAttribute("data-station-index", String(idx));
+      if (pin) pin.setAttribute("aria-hidden", "true");
+
+      var headingId = h3.id || ("strip-h-" + idx);
+      h3.id = headingId;
+      var panelId = "strip-panel-" + idx;
+
+      var row = document.createElement("div");
+      row.className = "strip-row";
+
+      var headBox = document.createElement("div");
+      headBox.className = "strip-head";
+
+      var info = document.createElement("div");
+      info.className = "strip-info";
+      info.appendChild(h3);
+      info.appendChild(when);
+
+      var routeKeys = STATION_ROUTES[idx] || [];
+      var bullets = document.createElement("span");
+      bullets.className = "strip-bullets";
+      if (routeKeys.length) {
+        bullets.setAttribute(
+          "aria-label",
+          "Lines: " + routeKeys.map(function (k) { return ROUTE_LINES[k].name; }).join(", ")
+        );
+      }
+      routeKeys.forEach(function (k) {
+        var meta = ROUTE_LINES[k];
+        if (!meta) return;
+        var b = document.createElement("span");
+        b.className = "strip-bullet";
+        b.style.setProperty("--b", meta.color);
+        b.setAttribute("title", meta.name);
+        b.setAttribute("aria-hidden", "true");
+        b.textContent = meta.letter;
+        bullets.appendChild(b);
+      });
+
+      headBox.appendChild(info);
+      headBox.appendChild(bullets);
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "strip-toggle";
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-controls", panelId);
+      btn.setAttribute("aria-labelledby", headingId);
+
+      var icon = document.createElement("span");
+      icon.className = "strip-icon";
+      icon.setAttribute("aria-hidden", "true");
+      btn.appendChild(icon);
+
+      row.appendChild(headBox);
+      row.appendChild(btn);
+
+      var panel = document.createElement("div");
+      panel.className = "strip-panel";
+      panel.id = panelId;
+
+      var panelIn = document.createElement("div");
+      panelIn.className = "strip-panel-in";
+
+      /* Move description <p> and any remaining body children (e.g. Start a Conversation <a>) into panel */
+      var links = [];
+      var tailNodes = Array.prototype.slice.call(body.childNodes);
+      tailNodes.forEach(function (node) {
+        panelIn.appendChild(node);
+        if (node.nodeType === 1) {
+          if (node.tagName === "A") links.push(node);
+          Array.prototype.forEach.call(node.querySelectorAll("a"), function (a) {
+            links.push(a);
+          });
+        }
+      });
+
+      panel.appendChild(panelIn);
+      body.appendChild(row);
+      body.appendChild(panel);
+
+      var entry = {
+        idx: idx,
+        item: item,
+        btn: btn,
+        panel: panel,
+        links: links,
+        open: false
+      };
+
+      btn.addEventListener("click", function () {
+        if (!isStripMap) return;
+        setEntryOpen(entry, !entry.open);
+      });
+
+      stripEntries.push(entry);
+    });
+  }
+
+  function syncStripMapMode() {
+    isSmall = smallQuery.matches;
+    isSubwayOn = !!(threadEl && threadEl.classList.contains("subway-on"));
+    isStripMap = !isSubwayOn && (isSmall || RM || !!(threadEl && threadEl.classList.contains("subway-static")));
+    wrap.classList.toggle("is-stripmap", isStripMap);
+
+    stripEntries.forEach(function (entry) {
+      if (isStripMap) {
+        entry.btn.hidden = false;
+        entry.item.classList.toggle("is-open", entry.open);
+        entry.btn.setAttribute("aria-expanded", entry.open ? "true" : "false");
+        entry.panel.classList.toggle("is-open", entry.open);
+        entry.panel.setAttribute("aria-hidden", entry.open ? "false" : "true");
+        entry.links.forEach(function (a) {
+          a.tabIndex = entry.open ? 0 : -1;
+        });
+      } else {
+        /* Desktop subway-on: preserve Round 2 sr-only accessibility & Start a Conversation focus reveal */
+        entry.btn.hidden = true;
+        entry.item.classList.remove("is-open");
+        entry.panel.classList.remove("is-open");
+        entry.panel.removeAttribute("aria-hidden");
+        entry.links.forEach(function (a) {
+          a.removeAttribute("tabindex");
+        });
+      }
+    });
+  }
+
+  setupStripMap();
 
   /* Slug mapping fallback (exact Title Case stop <em> text -> assets/gen/stops/<slug>.webp) */
   var STOP_SLUGS = {
@@ -147,24 +350,25 @@
 
   function layoutRails() {
     isStackedLines = stackedLinesQuery.matches;
-    isSubwayOn = !!(threadEl && threadEl.classList.contains("subway-on"));
-    inView = isSubwayOn ? projectsVisible : (threadVisible || projectsVisible);
-    linesBox.classList.toggle("is-standalone", isSubwayOn);
+    syncStripMapMode();
+    var isStandaloneLines = isSubwayOn || isStripMap;
+    inView = isStandaloneLines ? projectsVisible : (threadVisible || projectsVisible);
+    linesBox.classList.toggle("is-standalone", isStandaloneLines);
 
     var scrollY = window.scrollY || window.pageYOffset || 0;
     var linesRect = linesBox.getBoundingClientRect();
     var firstData = lineData[0];
     var lastData = lineData[lineData.length - 1];
 
-    if (isSubwayOn) {
-      /* Desktop subway mode: #dots-wrap is sr-only clipped; #lines runs cleanly standalone */
+    if (isStandaloneLines) {
+      /* Desktop subway mode or Day strip map mode: #lines keeps its own self-contained Night spine */
       dotsRailH = 0;
 
       if (!isStackedLines && firstData.branch) {
         /* Start trunk cleanly aligned with the top of .lines-head padding above the first branch */
         trunkTopPx = 24;
       } else {
-        /* Stacked 901..1160px: connect cleanly from first junction node to last junction node */
+        /* Stacked (<= 1160px): connect cleanly from first junction node to last junction node */
         var firstRowRect = firstData.row.getBoundingClientRect();
         trunkTopPx = Math.max(0, (firstRowRect.top + 11.5) - linesRect.top);
       }
@@ -296,8 +500,8 @@
   function applyState() {
     var rawPx = RM ? totalSpineH : currRawPx;
 
-    /* Vertical #dots-wrap rail (only when vertical timeline is active) */
-    if (!isSubwayOn) {
+    /* Vertical #dots-wrap rail (only when legacy dark vertical timeline is active) */
+    if (!isSubwayOn && !isStripMap) {
       var railCssHeight = dotsRailH + 1;
       var dotsDrawnPx = RM ? railCssHeight : clamp(rawPx, 0, railCssHeight);
       var unrevealedPx = Math.max(0, railCssHeight - dotsDrawnPx);
@@ -688,6 +892,12 @@
     rmQuery.addListener(onMotionChange);
   }
 
+  if (smallQuery.addEventListener) {
+    smallQuery.addEventListener("change", onRelayout);
+  } else if (smallQuery.addListener) {
+    smallQuery.addListener(onRelayout);
+  }
+
   if (stackedLinesQuery.addEventListener) {
     stackedLinesQuery.addEventListener("change", onRelayout);
   } else if (stackedLinesQuery.addListener) {
@@ -698,7 +908,8 @@
   if (threadEl && typeof MutationObserver !== "undefined") {
     new MutationObserver(function () {
       var nextSubway = threadEl.classList.contains("subway-on");
-      if (nextSubway !== isSubwayOn) {
+      var nextStrip = !nextSubway && (smallQuery.matches || RM || threadEl.classList.contains("subway-static"));
+      if (nextSubway !== isSubwayOn || nextStrip !== isStripMap) {
         onRelayout();
       }
     }).observe(threadEl, { attributes: true, attributeFilter: ["class"] });
@@ -719,7 +930,7 @@
         if (entry.target === threadEl) threadVisible = entry.isIntersecting;
         if (entry.target === (projectsEl || linesBox)) projectsVisible = entry.isIntersecting;
       }
-      var nextInView = isSubwayOn ? projectsVisible : (threadVisible || projectsVisible);
+      var nextInView = (isSubwayOn || isStripMap) ? projectsVisible : (threadVisible || projectsVisible);
       inView = nextInView;
       if (!inView) {
         stopFollow();

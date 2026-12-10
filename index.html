@@ -103,43 +103,146 @@
   </div>
 </div>
 
-<section class="thread" id="thread" aria-labelledby="thread-h">
+<section class="thread day" id="thread" data-theme="day" aria-labelledby="thread-h">
   <div class="thread-head">
+    <span class="sw-mhead-title" aria-hidden="true">Knowledge Metro</span>
     <h2 id="thread-h">Interconnection between knowledge, just like a metro makes the city <i class="w">flow</i>.</h2>
   </div>
-  <div class="subway" aria-hidden="true">
+  <div class="subway">
     <div class="sw-stage">
-      <div class="sw-top">
-        <div class="sw-head">
-          <h2>Interconnection between knowledge, just like a metro makes the city <i class="w">flow</i>.</h2>
+      <div class="sw-titlebar" aria-hidden="true">
+        <p class="sw-title">Knowledge Metro</p>
+        <p class="sw-sub">Interconnection between knowledge, just like a metro makes the city flow.</p>
+      </div>
+      <div class="sw-keystrip">
+        <div class="sw-col sw-col-lines">
+          <div class="sw-col-h">Knowledge Lines</div>
           <ul class="sw-legend">
-            <li style="--c:#189D9C"><i></i>Geospatial</li>
-            <li style="--c:#E0374A"><i></i>Telco &amp; Market</li>
-            <li style="--c:#FFFFFF"><i></i>Measurement</li>
-            <li style="--c:#9A8A94"><i></i>AI &amp; Agents</li>
-            <li style="--c:#8FA3B8"><i></i>Policy &amp; Health</li>
+            <li data-line-key="geo" style="--c:#00933C"><span class="sw-lbar" aria-hidden="true"></span><span class="sw-lbul" aria-hidden="true">G</span><span>Geospatial</span></li>
+            <li data-line-key="tel" style="--c:#FF6319"><span class="sw-lbar" aria-hidden="true"></span><span class="sw-lbul" aria-hidden="true">T</span><span>Telco &amp; Market</span></li>
+            <li data-line-key="mea" style="--c:#0039A6"><span class="sw-lbar" aria-hidden="true"></span><span class="sw-lbul" aria-hidden="true">M</span><span>Measurement</span></li>
+            <li data-line-key="ai" style="--c:#B933AD"><span class="sw-lbar" aria-hidden="true"></span><span class="sw-lbul" aria-hidden="true">A</span><span>AI &amp; Agents</span></li>
+            <li data-line-key="pol" style="--c:#EE352E"><span class="sw-lbar" aria-hidden="true"></span><span class="sw-lbul" aria-hidden="true">P</span><span>Policy &amp; Health</span></li>
           </ul>
         </div>
-        <div class="sw-card" aria-live="off"></div>
+        <div class="sw-col sw-col-key" aria-hidden="true">
+          <div class="sw-col-h">Key</div>
+          <ul class="sw-keylist">
+            <li><svg width="24" height="16" viewBox="0 0 24 16"><circle cx="12" cy="8" r="5.5" fill="#FFFFFF" stroke="#141414" stroke-width="2.5"/></svg><span>Career Stop</span></li>
+            <li><svg width="24" height="16" viewBox="0 0 24 16"><rect x="2" y="2.5" width="20" height="11" rx="5.5" fill="#FFFFFF" stroke="#141414" stroke-width="2.5"/></svg><span>Interchange</span></li>
+            <li><svg width="24" height="16" viewBox="0 0 24 16"><circle cx="12" cy="8" r="4.5" fill="#141414"/></svg><span>Project Stop</span></li>
+            <li><svg width="24" height="16" viewBox="0 0 24 16"><circle cx="12" cy="8" r="5.5" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" stroke-dasharray="3.5 2.5"/></svg><span>Under Construction</span></li>
+          </ul>
+        </div>
+        <div class="sw-col sw-col-now" aria-hidden="true">
+          <div class="sw-col-h">Now Arriving</div>
+          <div class="sw-card" aria-live="off"></div>
+        </div>
       </div>
-      <svg class="sw-map" viewBox="0 0 2048 1280" preserveAspectRatio="xMidYMid meet">
-      <path class="sw-line" stroke="#8FA3B8" d="M1260 438 L1540 438 M1549 411 L1829 691 M1829 700 L1829 140"/>
-      <path class="sw-line" stroke="#9A8A94" d="M980 700 L1260 420 L1540 420 M1531 429 L1811 709 M1811 700 L1811 140"/>
-      <path class="sw-line" stroke="#189D9C" d="M700 700 L860 540 L1100 540 L1260 700 L1260 420 M1260 402 L1540 402 M1540 420 L1820 140"/>
-      <path class="sw-line" stroke="#FFFFFF" d="M60 1060 L140 980 L420 700 M420 718 L980 718"/>
-      <path class="sw-line" stroke="#E0374A" d="M420 700 L2048 700"/>
-      <path id="sw-route" class="sw-trace" d="M140 980 L420 700 L1260 700 L1260 420 L1540 420 L1820 700 L1820 140"/>
-      <g class="sw-st" data-x="140" data-y="980" data-lines="mea"><circle cx="140" cy="980" r="22"/><text class="nm" x="185" y="992" text-anchor="start">ITB</text><text class="yr" x="185" y="1024" text-anchor="start">2014 to 2018</text></g>
-      <g class="sw-st" data-x="420" data-y="700" data-lines="mea tel"><circle cx="420" cy="700" r="30"/><text class="nm" x="420" y="615" text-anchor="middle">Lazada</text><text class="yr" x="420" y="647" text-anchor="middle">2017</text></g>
-      <g class="sw-st" data-x="700" data-y="700" data-lines="tel geo"><circle cx="700" cy="700" r="26"/><text class="nm" x="700" y="778" text-anchor="middle">Consultative Insight</text><text class="yr" x="700" y="810" text-anchor="middle">2018 to 2020</text></g>
-      <g class="sw-st" data-x="980" data-y="700" data-lines="tel mea ai"><circle cx="980" cy="700" r="30"/><text class="nm" x="980" y="836" text-anchor="middle">Data Scientist</text><text class="yr" x="980" y="868" text-anchor="middle">2020 to 2025</text></g>
-      <g class="sw-st" data-x="1260" data-y="700" data-lines="tel geo"><circle cx="1260" cy="700" r="26"/><text class="nm" x="1260" y="778" text-anchor="middle">EcoFlow</text><text class="yr" x="1260" y="810" text-anchor="middle">2024 to 2025</text></g>
-      <g class="sw-st" data-x="1260" data-y="420" data-lines="geo ai pol"><rect x="1234" y="378" width="52" height="84" rx="26"/><text class="nm" x="1215" y="418" text-anchor="end">Carnegie Mellon</text><text class="yr" x="1215" y="450" text-anchor="end">2025 onward</text></g>
-      <g class="sw-st" data-x="1540" data-y="420" data-lines="geo ai pol"><rect x="1514" y="378" width="52" height="84" rx="26"/><text class="nm" x="1500" y="505" text-anchor="end">URA</text><text class="yr" x="1500" y="537" text-anchor="end">2026</text></g>
-      <g class="sw-st" data-x="1820" data-y="700" data-lines="tel ai pol"><circle cx="1820" cy="700" r="30"/><text class="nm" x="1820" y="792" text-anchor="middle">Vitamin Bob</text><text class="yr" x="1820" y="824" text-anchor="middle">2026</text></g>
-      <g class="sw-st planned" data-x="1820" data-y="140" data-lines="geo ai pol"><circle cx="1820" cy="140" r="30"/><text class="nm" x="1868" y="150" text-anchor="start">Next</text><text class="yr" x="1868" y="182" text-anchor="start">Your team</text></g>
-      <g class="sw-train"><g class="sw-car"><rect class="car" x="-35" y="-14" width="70" height="28" rx="9"/><rect class="win" x="-24" y="-6" width="14" height="12" rx="2"/><rect class="win" x="-6" y="-6" width="14" height="12" rx="2"/><rect class="win" x="12" y="-6" width="14" height="12" rx="2"/></g><g class="sw-car"><rect class="car" x="-35" y="-14" width="70" height="28" rx="9"/><rect class="win" x="-24" y="-6" width="14" height="12" rx="2"/><rect class="win" x="-6" y="-6" width="14" height="12" rx="2"/><rect class="win" x="12" y="-6" width="14" height="12" rx="2"/></g><g class="sw-car"><rect class="car" x="-35" y="-14" width="70" height="28" rx="9"/><rect class="win" x="-24" y="-6" width="14" height="12" rx="2"/><rect class="win" x="-6" y="-6" width="14" height="12" rx="2"/><rect class="win" x="12" y="-6" width="14" height="12" rx="2"/></g></g>
-      </svg>
+      <div class="sw-canvas">
+        <svg class="sw-map" viewBox="0 115 1440 965" preserveAspectRatio="xMidYMid meet" role="region" aria-label="Knowledge Metro diagram">
+          <g class="sw-geo" aria-hidden="true">
+            <rect class="sw-ground" x="0" y="115" width="1440" height="965" fill="#FFFFFF"/>
+            <path class="sw-land" d="M30 560 L560 560 L620 620 L620 760 L520 860 L520 1000 L30 1000 Z"/>
+            <path class="sw-land" d="M600 520 L720 520 L720 600 L690 630 L600 630 Z"/>
+            <path class="sw-land" d="M840 140 L1420 140 L1420 1060 L1000 1060 L840 900 Z"/>
+            <path class="sw-land-pocket" d="M1080 560 L1200 560 L1220 580 L1220 720 L1080 720 Z"/>
+            <path class="sw-river" d="M1420 300 L1300 300 L1180 420 L960 420 L880 500"/>
+            <path class="sw-river" d="M1420 860 L1320 860 L1200 980 L1000 980 L920 900 L920 560 L880 500"/>
+            <path class="sw-river" d="M880 500 L840 460"/>
+            <text class="sw-district" x="64" y="962">Bandung</text>
+            <text class="sw-district" x="320" y="814">Jakarta</text>
+            <text class="sw-district" x="604" y="470">Singapore</text>
+            <text class="sw-district" x="872" y="256">Pittsburgh</text>
+            <text class="sw-district" x="1250" y="624">Seoul</text>
+            <text class="sw-water" x="150" y="512" text-anchor="middle">Java Sea</text>
+            <text class="sw-water" x="680" y="920" text-anchor="middle">Pacific Ocean</text>
+            <text class="sw-water" x="1036" y="424" text-anchor="middle">Allegheny River</text>
+            <text class="sw-water" x="1100" y="984" text-anchor="middle">Monongahela River</text>
+          </g>
+          <g class="sw-lines" aria-hidden="true">
+            <path class="sw-line" data-line-key="mea" stroke="#0039A6" d="M60 856 L100 816 L300 616 L580 616 L700 736 L1010 736"/>
+            <path class="sw-line" data-line-key="tel" stroke="#FF6319" d="M250 628 L1192 628"/>
+            <path class="sw-line" data-line-key="geo" stroke="#00933C" d="M360 664 L384 640 L1060 640 L1140 560 L1140 198"/>
+            <path class="sw-line" data-line-key="ai" stroke="#B933AD" d="M480 676 L504 652 L1180 652 L1260 732 L1260 1010"/>
+            <path class="sw-line" data-line-key="pol" stroke="#EE352E" d="M840 688 L864 664 L1156 664 L1224 732 L1224 836"/>
+            <path class="sw-ext-dashed" data-line-key="geo" stroke="#00933C" d="M1140 183 L1140 164"/>
+            <path class="sw-xfer-link" d="M1140 620 L1140 560"/>
+            <path id="sw-route" class="sw-trace" d="M100 816 L300 616 L312 628 L648 628 L660 640 L1008 640 L1032 664 L1120 664 L1140 644 L1140 154"/>
+          </g>
+          <g class="sw-bullets" aria-hidden="true">
+            <g class="sw-bullet" data-line-key="mea" transform="translate(60 856)"><circle r="15" fill="#0039A6"/><text y="5.5" text-anchor="middle">M</text></g>
+            <g class="sw-bullet" data-line-key="mea" transform="translate(1010 736)"><circle r="15" fill="#0039A6"/><text y="5.5" text-anchor="middle">M</text></g>
+            <g class="sw-bullet" data-line-key="tel" transform="translate(250 628)"><circle r="15" fill="#FF6319"/><text y="5.5" text-anchor="middle">T</text></g>
+            <g class="sw-bullet" data-line-key="tel" transform="translate(1192 628)"><circle r="15" fill="#FF6319"/><text y="5.5" text-anchor="middle">T</text></g>
+            <g class="sw-bullet" data-line-key="geo" transform="translate(360 664)"><circle r="15" fill="#00933C"/><text y="5.5" text-anchor="middle">G</text></g>
+            <g class="sw-bullet" data-line-key="geo" transform="translate(1140 198)"><circle r="15" fill="#00933C"/><text y="5.5" text-anchor="middle">G</text></g>
+            <g class="sw-bullet" data-line-key="ai" transform="translate(480 676)"><circle r="15" fill="#B933AD"/><text y="5.5" text-anchor="middle">A</text></g>
+            <g class="sw-bullet" data-line-key="ai" transform="translate(1260 1010)"><circle r="15" fill="#B933AD"/><text y="5.5" text-anchor="middle">A</text></g>
+            <g class="sw-bullet" data-line-key="pol" transform="translate(840 688)"><circle r="15" fill="#EE352E"/><text y="5.5" text-anchor="middle">P</text></g>
+            <g class="sw-bullet" data-line-key="pol" transform="translate(1224 836)"><circle r="15" fill="#EE352E"/><text y="5.5" text-anchor="middle">P</text></g>
+          </g>
+          <g class="sw-stations" aria-hidden="true">
+            <g class="sw-st" data-x="100" data-y="816" data-lines="mea"><circle cx="100" cy="816" r="9"/><text class="nm" x="118" y="821" text-anchor="start">ITB</text><text class="yr" x="118" y="836" text-anchor="start">2014 to 2018</text></g>
+            <g class="sw-st" data-x="300" data-y="616" data-lines="mea tel"><rect x="292" y="608" width="16" height="28" rx="8"/><g transform="translate(300 588) rotate(-45)"><text class="nm" x="0" y="0" text-anchor="start">Lazada</text><text class="yr" x="0" y="15" text-anchor="start">2017</text></g></g>
+            <g class="sw-st" data-x="420" data-y="628" data-lines="tel geo"><rect x="412" y="620" width="16" height="28" rx="8"/><g transform="translate(420 588) rotate(-45)"><text class="nm" x="0" y="0" text-anchor="start">Consultative Insight</text><text class="yr" x="0" y="15" text-anchor="start">2018 to 2020</text></g></g>
+            <g class="sw-st" data-x="540" data-y="628" data-lines="mea tel ai"><rect x="532" y="608" width="16" height="52" rx="8"/><g transform="translate(540 588) rotate(-45)"><text class="nm" x="0" y="0" text-anchor="start">Data Scientist</text><text class="yr" x="0" y="15" text-anchor="start">2020 to 2025</text></g></g>
+            <g class="sw-st" data-x="660" data-y="640" data-lines="tel geo"><rect x="652" y="620" width="16" height="28" rx="8"/><g transform="translate(660 588) rotate(-45)"><text class="nm" x="0" y="0" text-anchor="start">EcoFlow</text><text class="yr" x="0" y="15" text-anchor="start">2024 to 2025</text></g></g>
+            <g class="sw-st" data-x="900" data-y="640" data-lines="geo ai pol"><rect x="892" y="632" width="16" height="40" rx="8"/><g transform="translate(900 588) rotate(-45)"><text class="nm" x="0" y="0" text-anchor="start">Carnegie Mellon</text><text class="yr" x="0" y="15" text-anchor="start">2025 onward</text></g></g>
+            <g class="sw-st" data-x="1020" data-y="652" data-lines="geo ai pol"><rect x="1012" y="632" width="16" height="40" rx="8"/><g transform="translate(1020 588) rotate(-45)"><text class="nm" x="0" y="0" text-anchor="start">URA</text><text class="yr" x="0" y="15" text-anchor="start">2026</text></g></g>
+            <g class="sw-st" data-x="1140" data-y="644" data-lines="tel ai pol"><rect x="1132" y="620" width="16" height="52" rx="8"/><g transform="translate(1166 592) rotate(-45)"><text class="nm" x="0" y="0" text-anchor="start">Vitamin Bob</text><text class="yr" x="0" y="15" text-anchor="start">2026</text></g></g>
+            <g class="sw-st planned" data-x="1140" data-y="154" data-lines="geo ai pol"><circle cx="1140" cy="154" r="10"/><text class="nm" x="1158" y="158" text-anchor="start">Next</text><text class="yr" x="1158" y="173" text-anchor="start">Your team</text></g>
+          </g>
+          <g class="sw-pstops">
+            <g class="sw-pstop" data-line-key="mea"><circle cx="760" cy="736" r="6"/><g transform="translate(760 752) rotate(45)"><text x="0" y="4" text-anchor="start">Emergency Package Model</text></g></g>
+            <g class="sw-pstop is-link" data-line-key="mea"><a href="https://tsurvey.id" target="_blank" rel="noreferrer" aria-label="tSurvey Sampling (opens in new tab)"><circle cx="860" cy="736" r="6"/><g transform="translate(860 752) rotate(45)"><rect class="sw-hit" x="-16" y="-24" width="132" height="48" fill="transparent"/><text x="0" y="4" text-anchor="start">tSurvey Sampling</text></g></a></g>
+            <g class="sw-pstop" data-line-key="mea"><circle cx="960" cy="736" r="6"/><g transform="translate(960 752) rotate(45)"><text x="0" y="4" text-anchor="start">Install Predictor</text></g></g>
+            <g class="sw-pstop is-link" data-line-key="geo"><a href="https://nyc-transit-intel.netlify.app" target="_blank" rel="noreferrer" aria-label="NYC Transit Access (opens in new tab)"><rect class="sw-hit" x="1128" y="456" width="154" height="48" fill="transparent"/><circle cx="1140" cy="480" r="6"/><text x="1156" y="485" text-anchor="start">NYC Transit Access</text></a></g>
+            <g class="sw-pstop is-link" data-line-key="geo"><a href="https://rzrizaldy.github.io/pgh-transit-atlas/" target="_blank" rel="noreferrer" aria-label="PGH Transit Atlas (opens in new tab)"><rect class="sw-hit" x="1128" y="376" width="144" height="48" fill="transparent"/><circle cx="1140" cy="400" r="6"/><text x="1156" y="405" text-anchor="start">PGH Transit Atlas</text></a></g>
+            <g class="sw-pstop is-link" data-line-key="geo"><a href="https://rzrizaldy.github.io/chicago_crash_dashboard/" target="_blank" rel="noreferrer" aria-label="Chicago Crash Intel (opens in new tab)"><rect class="sw-hit" x="1128" y="296" width="156" height="48" fill="transparent"/><circle cx="1140" cy="320" r="6"/><text x="1156" y="325" text-anchor="start">Chicago Crash Intel</text></a></g>
+            <g class="sw-pstop is-link" data-line-key="geo"><a href="https://rzrizaldy.github.io/big-think-yellow-taxi/" target="_blank" rel="noreferrer" aria-label="Big Yellow Taxi (opens in new tab)"><rect class="sw-hit" x="1128" y="216" width="128" height="48" fill="transparent"/><circle cx="1140" cy="240" r="6"/><text x="1156" y="245" text-anchor="start">Big Yellow Taxi</text></a></g>
+            <g class="sw-pstop is-link" data-line-key="ai"><a href="os.html#tuyul" aria-label="Tuyul Trading"><rect class="sw-hit" x="1248" y="766" width="118" height="48" fill="transparent"/><circle cx="1260" cy="790" r="6"/><text x="1276" y="795" text-anchor="start">Tuyul Trading</text></a></g>
+            <g class="sw-pstop is-link" data-line-key="ai"><a href="https://lpdpfind.allrize.tech" target="_blank" rel="noreferrer" aria-label="LPDP CTRL+F (opens in new tab)"><rect class="sw-hit" x="1248" y="826" width="124" height="48" fill="transparent"/><circle cx="1260" cy="850" r="6"/><text x="1276" y="855" text-anchor="start">LPDP CTRL+F</text></a></g>
+            <g class="sw-pstop is-link" data-line-key="ai"><a href="https://rzrizaldy.github.io/twin_md/" target="_blank" rel="noreferrer" aria-label="twin.md (opens in new tab)"><rect class="sw-hit" x="1248" y="886" width="84" height="48" fill="transparent"/><circle cx="1260" cy="910" r="6"/><text x="1276" y="915" text-anchor="start">twin.md</text></a></g>
+            <g class="sw-pstop is-link" data-line-key="ai"><a href="https://colorize.allrize.tech/" target="_blank" rel="noreferrer" aria-label="BukuGambar.AI (opens in new tab)"><rect class="sw-hit" x="1248" y="946" width="128" height="48" fill="transparent"/><circle cx="1260" cy="970" r="6"/><text x="1276" y="975" text-anchor="start">BukuGambar.AI</text></a></g>
+            <g class="sw-pstop is-link" data-line-key="pol"><a href="assets/hackathon-ai-policy.pdf" target="_blank" rel="noreferrer" aria-label="AI Surveillance Policy (PDF)"><rect class="sw-hit" x="1072" y="766" width="164" height="48" fill="transparent"/><circle cx="1224" cy="790" r="6"/><text x="1208" y="795" text-anchor="end">AI Surveillance Policy</text></a></g>
+          </g>
+          <g class="sw-train" aria-hidden="true">
+            <g class="sw-car sw-car-lead">
+              <rect class="car" x="-19" y="-8" width="38" height="16" rx="2.5"/>
+              <rect class="car-top" x="-18" y="-7.2" width="36" height="2.6" rx="0.8"/>
+              <line class="car-belt" x1="-18" y1="0" x2="18" y2="0"/>
+              <rect class="win" x="-15" y="-4.8" width="7.5" height="9.6" rx="1"/>
+              <rect class="door-open" x="-4.5" y="-7.4" width="9" height="14.8"/>
+              <rect class="door-leaf door-l" x="-4.5" y="-7.2" width="4.4" height="14.4"/>
+              <rect class="door-leaf door-r" x="0.1" y="-7.2" width="4.4" height="14.4"/>
+              <rect class="car-cab" x="15.5" y="-5.8" width="2.5" height="11.6" rx="0.8"/>
+              <g class="sw-front-bullet" transform="translate(9 0)"><circle r="7.5" fill="#0039A6"/><text y="3.1" text-anchor="middle">M</text></g>
+            </g>
+            <g class="sw-car">
+              <rect class="car" x="-19" y="-8" width="38" height="16" rx="2.5"/>
+              <rect class="car-top" x="-18" y="-7.2" width="36" height="2.6" rx="0.8"/>
+              <line class="car-belt" x1="-18" y1="0" x2="18" y2="0"/>
+              <rect class="win" x="-15" y="-4.8" width="7.5" height="9.6" rx="1"/>
+              <rect class="door-open" x="-4.5" y="-7.4" width="9" height="14.8"/>
+              <rect class="door-leaf door-l" x="-4.5" y="-7.2" width="4.4" height="14.4"/>
+              <rect class="door-leaf door-r" x="0.1" y="-7.2" width="4.4" height="14.4"/>
+              <rect class="win" x="7.5" y="-4.8" width="7.5" height="9.6" rx="1"/>
+            </g>
+            <g class="sw-car">
+              <rect class="car" x="-19" y="-8" width="38" height="16" rx="2.5"/>
+              <rect class="car-top" x="-18" y="-7.2" width="36" height="2.6" rx="0.8"/>
+              <line class="car-belt" x1="-18" y1="0" x2="18" y2="0"/>
+              <rect class="win" x="-15" y="-4.8" width="7.5" height="9.6" rx="1"/>
+              <rect class="door-open" x="-4.5" y="-7.4" width="9" height="14.8"/>
+              <rect class="door-leaf door-l" x="-4.5" y="-7.2" width="4.4" height="14.4"/>
+              <rect class="door-leaf door-r" x="0.1" y="-7.2" width="4.4" height="14.4"/>
+              <rect class="win" x="7.5" y="-4.8" width="7.5" height="9.6" rx="1"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="sw-foot" aria-hidden="true">Diagram style after Massimo Vignelli's 1972 subway map. Not to scale.</div>
     </div>
   </div>
   <div class="dots-wrap" id="dots-wrap">
@@ -155,6 +258,7 @@
       <li class="dot" style="--c:var(--white)"><div class="when"><span class="yr">2026</span><span>Seoul, Korea</span></div><div class="pin"><i></i></div><div class="body"><h3>Vitamin Bob · World Bank Hackathon</h3><p>With three teammates, built a voice line that helps parents of sick children reach care sooner. It won the Health track in Seoul.</p></div></li>
       <li class="dot next" style="--c:var(--white)"><div class="when"><span class="yr">Next</span><span>Your team</span></div><div class="pin"><i></i></div><div class="body"><h3>The Next Dot</h3><p>Looking for forward-deployed work in AI analytics, mobility and GIS.</p><a href="#hire">Start a Conversation</a></div></li>
     </ol>
+    <p class="strip-foot" aria-hidden="true">Diagram style after Massimo Vignelli's 1972 subway map. Not to scale.</p>
   </div>
 </section>
 

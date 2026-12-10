@@ -1,4 +1,6 @@
-/* Knowledge metro: articulated 3-car train with Vignelli/Mini Metro transit physics. */
+/* Day Knowledge Metro: Vignelli 1972 NYC subway diagram with articulated 3-car
+ * stainless-steel train, switching front route bullet, sliding doors, and
+ * 35%->100% progressive line saturation. */
 (function () {
   "use strict";
 
@@ -8,19 +10,22 @@
   if (!subway) return;
 
   var svg = subway.querySelector(".sw-map");
+  var linesGroup = svg && svg.querySelector(".sw-lines");
   var route = svg && svg.querySelector("#sw-route");
-  var trace = svg && svg.querySelector(".sw-trace");
   var train = svg && svg.querySelector(".sw-train");
   var card = subway.querySelector(".sw-card");
-  if (!svg || !route || !trace || !train || !card) return;
+  if (!svg || !linesGroup || !route || !train || !card) return;
 
   var cars = Array.prototype.slice.call(train.querySelectorAll(".sw-car"));
   var stations = Array.prototype.slice.call(svg.querySelectorAll(".sw-st"));
   var items = Array.prototype.slice.call(section.querySelectorAll(".dot"));
+  var frontBulletGroup = train.querySelector(".sw-front-bullet");
+  var frontBulletCircle = frontBulletGroup && frontBulletGroup.querySelector("circle");
+  var frontBulletText = frontBulletGroup && frontBulletGroup.querySelector("text");
 
-  var CAR_SPACING = 78;
-  var BOGIE_HALF = 18;
-  var CAR_ANCHOR = 32;
+  var CAR_SPACING = 42;
+  var BOGIE_HALF = 10;
+  var CAR_ANCHOR = 18;
   var HOLD_FRAC = 0.34;
 
   var STATION_SLUGS = [
@@ -36,27 +41,11 @@
   ];
 
   var LINE_META = {
-    geo: { name: "Geospatial", color: "var(--teal)", hex: "#189D9C", entry: 2 },
-    tel: { name: "Telco & Market", color: "var(--red)", hex: "#E0374A", entry: 1 },
-    mea: { name: "Measurement", color: "#FFFFFF", hex: "#FFFFFF", entry: 0 },
-    ai:  { name: "AI & Agents", color: "var(--plum)", hex: "#9A8A94", entry: 3 },
-    pol: { name: "Policy & Health", color: "#8FA3B8", hex: "#8FA3B8", entry: 5 }
-  };
-
-  var HEX_TO_KEY = {
-    "#189D9C": "geo",
-    "#E0374A": "tel",
-    "#FFFFFF": "mea",
-    "#9A8A94": "ai",
-    "#8FA3B8": "pol"
-  };
-
-  /* Major interchange transfer sweeps: upcoming route leg & next line color */
-  var INTERCHANGES = {
-    3: { d: "M980 700 L1260 700", color: "#189D9C" },
-    5: { d: "M1260 420 L1540 420", color: "#8FA3B8" },
-    6: { d: "M1540 420 L1820 700", color: "#8FA3B8" },
-    7: { d: "M1820 700 L1820 140", color: "#189D9C" }
+    geo: { letter: "G", name: "Geospatial", hex: "#00933C", entry: 2 },
+    tel: { letter: "T", name: "Telco & Market", hex: "#FF6319", entry: 1 },
+    mea: { letter: "M", name: "Measurement", hex: "#0039A6", entry: 0 },
+    ai:  { letter: "A", name: "AI & Agents", hex: "#B933AD", entry: 3 },
+    pol: { letter: "P", name: "Policy & Health", hex: "#EE352E", entry: 5 }
   };
 
   var mqSmall = window.matchMedia("(max-width: 900px)");
@@ -64,20 +53,21 @@
 
   var total = route.getTotalLength();
   var stopLen = [];
-  var startPt = { x: 140, y: 980 };
-  var endPt = { x: 1820, y: 140 };
+  var startPt = { x: 100, y: 816 };
+  var endPt = { x: 1140, y: 154 };
   var startDir = { x: 0.70710678, y: -0.70710678 };
   var endDir = { x: 0, y: -1 };
 
   var lineMap = {};
   var legendMap = {};
+  var bulletsByLine = {};
+  var extByLine = {};
   var couplers = [];
-  var transferPath = null;
-  var transferHead = null;
   var pulseLayer = null;
   var cardInner = null;
 
   var active = -1;
+  var currentLineKey = "";
   var mode = "";
   var isVisible = true;
   var currentPos = 0;
@@ -89,7 +79,6 @@
   var cardTimer = 0;
   var cardRendered = false;
   var doorTimer = 0;
-  var transferActiveIdx = -1;
   var stationImgMissing = {};
   var stationImagesWarmed = false;
 
@@ -97,7 +86,7 @@
     return Math.max(a, Math.min(b, x));
   }
 
-  /* Asymmetric metro traction S-curve: smooth ease-in departure, cruise, gentle ease-out braking */
+  /* Smooth metro traction curve: ease-in departure, cruise, gentle ease-out docking */
   function tractionEase(u) {
     var t = clamp(u, 0, 1);
     var w = t + 0.16 * t * (1 - t);
@@ -115,37 +104,17 @@
   }
 
   function setupDom() {
-    /* 1. Headlight directional linear gradient in <defs> */
-    var defs = svg.querySelector("defs");
-    if (!defs) {
-      defs = svgEl("defs");
-      svg.insertBefore(defs, svg.firstChild);
-    }
-    var grad = svgEl("linearGradient", {
-      id: "sw-headlight-grad",
-      x1: "0%",
-      y1: "50%",
-      x2: "100%",
-      y2: "50%"
-    });
-    grad.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#FFFFFF", "stop-opacity": "0.36" }));
-    grad.appendChild(svgEl("stop", { offset: "52%", "stop-color": "#FFFFFF", "stop-opacity": "0.12" }));
-    grad.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#FFFFFF", "stop-opacity": "0" }));
-    defs.appendChild(grad);
-
-    /* 2. Progressive 5-line base + energized live overlays */
-    var baseLines = Array.prototype.slice.call(svg.querySelectorAll(".sw-line"));
+    /* 1. 5 Knowledge Lines: 35% untravelled base + 100% saturated live overlay */
+    var baseLines = Array.prototype.slice.call(linesGroup.querySelectorAll(".sw-line"));
     baseLines.forEach(function (base) {
-      var stroke = (base.getAttribute("stroke") || "").trim().toUpperCase();
-      var key = HEX_TO_KEY[stroke];
-      if (!key) return;
+      var key = base.getAttribute("data-line-key");
+      if (!key || !LINE_META[key]) return;
       base.classList.add("sw-line-base");
-      base.setAttribute("data-line-key", key);
 
       var live = base.cloneNode(false);
       live.setAttribute("class", "sw-line sw-line-live");
       live.setAttribute("data-line-key", key);
-      svg.insertBefore(live, route);
+      linesGroup.insertBefore(live, route);
 
       var len = live.getTotalLength();
       live.style.strokeDasharray = len.toFixed(1) + " " + len.toFixed(1);
@@ -156,46 +125,39 @@
         base: base,
         live: live,
         len: len,
-        powered: false,
-        surgeTimer: 0
+        powered: false
       };
     });
 
-    /* 3. Legend items mapped to knowledge lines */
-    var legendItems = Array.prototype.slice.call(subway.querySelectorAll(".sw-legend li"));
-    legendItems.forEach(function (li) {
-      var c = (li.style.getPropertyValue("--c") || "").trim().toUpperCase();
-      var key = HEX_TO_KEY[c];
+    /* 2. Map route bullets & dashed extensions by line key */
+    Array.prototype.slice.call(svg.querySelectorAll(".sw-bullet")).forEach(function (b) {
+      var key = b.getAttribute("data-line-key");
       if (!key) return;
-      li.setAttribute("data-line-key", key);
-      legendMap[key] = li;
+      if (!bulletsByLine[key]) bulletsByLine[key] = [];
+      bulletsByLine[key].push(b);
     });
 
-    /* 4. Transfer sweep overlay & station pulse layer beneath stations */
-    var firstStation = stations[0] || train;
-    transferPath = svgEl("path", { class: "sw-transfer", "aria-hidden": "true" });
-    transferHead = svgEl("path", { class: "sw-transfer-head", "aria-hidden": "true" });
-    pulseLayer = svgEl("g", { class: "sw-pulses", "aria-hidden": "true" });
-    svg.insertBefore(transferPath, firstStation);
-    svg.insertBefore(transferHead, firstStation);
-    svg.insertBefore(pulseLayer, firstStation);
+    Array.prototype.slice.call(svg.querySelectorAll(".sw-ext-dashed")).forEach(function (e) {
+      var key = e.getAttribute("data-line-key");
+      if (!key) return;
+      if (!extByLine[key]) extByLine[key] = [];
+      extByLine[key].push(e);
+    });
 
-    /* 5. Secondary dashed outer ring on under-construction terminus (Next) */
-    var planned = svg.querySelector(".sw-st.planned");
-    if (planned) {
-      var pCircle = planned.querySelector("circle");
-      if (pCircle) {
-        var outer = svgEl("circle", {
-          class: "sw-planned-outer",
-          cx: pCircle.getAttribute("cx"),
-          cy: pCircle.getAttribute("cy"),
-          r: String((+pCircle.getAttribute("r") || 30) + 11)
-        });
-        planned.insertBefore(outer, pCircle);
-      }
+    /* 3. Legend items mapped to knowledge lines */
+    Array.prototype.slice.call(subway.querySelectorAll(".sw-legend li")).forEach(function (li) {
+      var key = li.getAttribute("data-line-key");
+      if (key && LINE_META[key]) legendMap[key] = li;
+    });
+
+    /* 4. Station pulse layer beneath stations */
+    var stationsGroup = svg.querySelector(".sw-stations");
+    pulseLayer = svgEl("g", { class: "sw-pulses", "aria-hidden": "true" });
+    if (stationsGroup && stationsGroup.parentNode) {
+      stationsGroup.parentNode.insertBefore(pulseLayer, stationsGroup);
     }
 
-    /* 6. Articulated couplers between cars + crisp forward headlight cone on lead car */
+    /* 5. Articulated couplers between the 3 stainless-steel cars */
     if (cars.length > 1) {
       for (var cIdx = 0; cIdx < cars.length - 1; cIdx++) {
         var cp = svgEl("line", { class: "sw-coupler" });
@@ -203,31 +165,15 @@
         couplers.push(cp);
       }
     }
-    if (cars[0]) {
-      var beam = svgEl("polygon", {
-        class: "sw-headlight",
-        points: "34,-7 128,-24 128,24 34,7",
-        fill: "url(#sw-headlight-grad)"
-      });
-      cars[0].insertBefore(beam, cars[0].firstChild);
-      cars[0].appendChild(svgEl("rect", {
-        class: "sw-lamp",
-        x: "32",
-        y: "-8",
-        width: "3",
-        height: "16",
-        rx: "1"
-      }));
-    }
 
-    /* 7. Inner crossfade wrapper inside .sw-card */
+    /* 6. Inner crossfade wrapper inside .sw-card */
     cardInner = document.createElement("div");
     cardInner.className = "sw-card-inner";
     card.innerHTML = "";
     card.appendChild(cardInner);
   }
 
-  /* Measure exact station distances and endpoint tangents along #sw-route */
+  /* Measure exact station distances along #sw-route */
   function measure() {
     total = route.getTotalLength();
     var p0 = route.getPointAtLength(0);
@@ -264,7 +210,6 @@
           best = pts[j].l;
         }
       }
-      /* Local sub-unit refinement */
       var lo = Math.max(0, best - 2.5);
       var hi = Math.min(total, best + 2.5);
       for (var r = lo; r <= hi; r += 0.15) {
@@ -279,8 +224,6 @@
       }
       return best;
     });
-
-    trace.style.strokeDasharray = total.toFixed(1) + " " + total.toFixed(1);
   }
 
   function sampleRoute(l) {
@@ -300,7 +243,26 @@
     return route.getPointAtLength(l);
   }
 
-  /* Dual-bogie sampling for smooth articulated pivoting around 45/90/135 deg bends */
+  /* Current active line key for the front-car route bullet */
+  function lineForPos(pos) {
+    if (stopLen.length < 9) return "mea";
+    if (pos < stopLen[1] - 4) return "mea";
+    if (pos < stopLen[4] - 4) return "tel";
+    if (pos < stopLen[6] + 6) return "geo";
+    if (pos < stopLen[7] + 6) return "pol";
+    return "geo";
+  }
+
+  function updateFrontBullet(lineKey) {
+    if (!frontBulletCircle || !frontBulletText || lineKey === currentLineKey) return;
+    var meta = LINE_META[lineKey];
+    if (!meta) return;
+    currentLineKey = lineKey;
+    frontBulletCircle.setAttribute("fill", meta.hex);
+    frontBulletText.textContent = meta.letter;
+  }
+
+  /* Dual-bogie placement for smooth cornering around 45/90 deg bends */
   function placeTrain(pos) {
     var poses = [];
     for (var k = 0; k < cars.length; k++) {
@@ -316,6 +278,15 @@
         "transform",
         "translate(" + cx.toFixed(1) + " " + cy.toFixed(1) + ") rotate(" + deg.toFixed(2) + ")"
       );
+
+      /* Keep lead car route bullet upright regardless of heading angle */
+      if (k === 0 && frontBulletGroup) {
+        frontBulletGroup.setAttribute(
+          "transform",
+          "translate(9 0) rotate(" + (-deg).toFixed(2) + ")"
+        );
+      }
+
       poses.push({ x: cx, y: cy, cos: Math.cos(rad), sin: Math.sin(rad) });
     }
 
@@ -331,9 +302,11 @@
       couplers[c].setAttribute("x2", x2.toFixed(1));
       couplers[c].setAttribute("y2", y2.toFixed(1));
     }
+
+    updateFrontBullet(lineForPos(pos));
   }
 
-  /* Lazy background warm-up of station posters once #thread nears view */
+  /* Lazy warm-up of station posters once #thread nears view */
   function warmStationImages() {
     if (stationImagesWarmed || mode !== "on") return;
     stationImagesWarmed = true;
@@ -352,7 +325,7 @@
     });
   }
 
-  /* 120ms pure opacity crossfade inside rock-steady .sw-card frame */
+  /* Black NYC platform countdown card (120ms crossfade, zero layout shift) */
   function buildCardBodyHtml(i) {
     var it = items[i];
     if (!it) return "";
@@ -362,16 +335,25 @@
     var a = it.querySelector(".body a");
     var lines = (stations[i].dataset.lines || "").split(" ").filter(Boolean);
 
-    var html =
-      '<span class="meta">' + when[0].textContent + " · " + when[1].textContent + "</span>" +
-      "<h3>" + h.innerHTML + "</h3><p>" + p.innerHTML + "</p>";
+    var bulletsHtml = "";
     if (lines.length) {
-      html += '<div class="lines">' + lines.map(function (k) {
-        return '<span style="--c:' + LINE_META[k].color + '">' + LINE_META[k].name + "</span>";
-      }).join("") + "</div>";
+      bulletsHtml = '<span class="sw-card-bullets">' + lines.map(function (k) {
+        var m = LINE_META[k];
+        if (!m) return "";
+        return '<span class="sw-card-bul" style="--c:' + m.hex + '">' + m.letter + "</span>";
+      }).join("") + "</span>";
     }
+
+    var html =
+      '<div class="sw-card-head">' +
+        bulletsHtml +
+        '<span class="meta">' + when[0].textContent + " · " + when[1].textContent + "</span>" +
+      "</div>" +
+      '<div class="sw-card-title">' + h.innerHTML + "</div>" +
+      "<p>" + p.innerHTML + "</p>";
+
     if (a) {
-      html += '<a href="' + a.getAttribute("href") + '" tabindex="-1">' + a.textContent + "</a>";
+      html += '<a class="sw-card-cta" href="' + a.getAttribute("href") + '" tabindex="-1">' + a.textContent + "</a>";
     }
     return html;
   }
@@ -427,7 +409,7 @@
     }, 60);
   }
 
-  /* Progressive line power-on (34% dim base -> crisp energized stroke draw-in) */
+  /* Progressive 35% -> 100% line saturation + route bullet activation */
   function syncLines(stationIdx, instant) {
     Object.keys(lineMap).forEach(function (key) {
       var entry = lineMap[key];
@@ -448,8 +430,20 @@
         }
       } else if (!shouldPower && entry.powered) {
         entry.powered = false;
-        entry.live.classList.remove("is-powered", "sw-line-surge");
+        entry.live.classList.remove("is-powered");
         entry.live.style.strokeDashoffset = entry.len.toFixed(1);
+      }
+
+      if (bulletsByLine[key]) {
+        bulletsByLine[key].forEach(function (b) {
+          b.classList.toggle("is-powered", entry.powered);
+        });
+      }
+
+      if (extByLine[key]) {
+        extByLine[key].forEach(function (e) {
+          e.classList.toggle("is-powered", entry.powered);
+        });
       }
 
       if (leg) {
@@ -460,27 +454,27 @@
 
   function syncLegendServing(lines) {
     Object.keys(legendMap).forEach(function (key) {
-      var leg = legendMap[key];
-      var serving = lines.indexOf(key) !== -1;
-      leg.classList.toggle("is-serving", serving);
-      if (!serving) leg.classList.remove("is-surging");
+      legendMap[key].classList.toggle("is-serving", lines.indexOf(key) !== -1);
     });
   }
 
-  /* Station arrival choreography: ring pulse, serving line surge, door blink */
+  /* Crisp Vignelli station arrival ring pulse */
   function spawnStationPulse(st, strokeHex) {
     if (!pulseLayer) return;
+    var rect = st.querySelector("rect");
+    var circle = st.querySelector("circle");
     var cx = +st.dataset.x;
     var cy = +st.dataset.y;
-    var wrap = svgEl("g", { transform: "translate(" + cx + " " + cy + ")" });
-    var rect = st.querySelector("rect");
-    var circle = st.querySelector("circle:not(.sw-planned-outer)");
     var shape = null;
 
     if (rect) {
-      var w = +rect.getAttribute("width") || 52;
-      var h = +rect.getAttribute("height") || 84;
-      var rx = +rect.getAttribute("rx") || 26;
+      var rx0 = +rect.getAttribute("x") || 0;
+      var ry0 = +rect.getAttribute("y") || 0;
+      var w = +rect.getAttribute("width") || 16;
+      var h = +rect.getAttribute("height") || 28;
+      var rx = +rect.getAttribute("rx") || 8;
+      cx = rx0 + w / 2;
+      cy = ry0 + h / 2;
       shape = svgEl("rect", {
         class: "sw-pulse",
         x: String(-w / 2),
@@ -491,7 +485,9 @@
         stroke: strokeHex
       });
     } else if (circle) {
-      var r = +circle.getAttribute("r") || 26;
+      cx = +circle.getAttribute("cx") || cx;
+      cy = +circle.getAttribute("cy") || cy;
+      var r = +circle.getAttribute("r") || 9;
       shape = svgEl("circle", {
         class: "sw-pulse",
         cx: "0",
@@ -502,6 +498,7 @@
     }
 
     if (!shape) return;
+    var wrap = svgEl("g", { transform: "translate(" + cx + " " + cy + ")" });
     wrap.appendChild(shape);
     pulseLayer.appendChild(wrap);
 
@@ -512,78 +509,21 @@
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
     }
     shape.addEventListener("animationend", cleanup, { once: true });
-    setTimeout(cleanup, 760);
+    setTimeout(cleanup, 700);
   }
 
-  function surgeServingLines(lines) {
-    lines.forEach(function (key) {
-      var entry = lineMap[key];
-      if (entry && entry.powered) {
-        clearTimeout(entry.surgeTimer);
-        entry.live.classList.remove("sw-line-surge");
-        void entry.live.getBoundingClientRect();
-        entry.live.classList.add("sw-line-surge");
-        entry.surgeTimer = setTimeout(function () {
-          entry.live.classList.remove("sw-line-surge");
-        }, 560);
-      }
-      var leg = legendMap[key];
-      if (leg) {
-        leg.classList.remove("is-surging");
-        void leg.offsetWidth;
-        leg.classList.add("is-surging");
-      }
-    });
-  }
-
-  function blinkDoors() {
+  /* Sliding NYC subway doors open cleanly on station dock, then close */
+  function cycleDoors() {
     clearTimeout(doorTimer);
-    train.classList.remove("doors-open");
-    void train.getBoundingClientRect();
     train.classList.add("doors-open");
     doorTimer = setTimeout(function () {
       train.classList.remove("doors-open");
-    }, 760);
+    }, 820);
   }
 
-  /* Interchange transfer sweep along upcoming leg */
-  function clearTransfer() {
-    if (transferActiveIdx === -1) return;
-    transferActiveIdx = -1;
-    transferPath.classList.remove("is-sweeping");
-    transferPath.classList.add("is-fading");
-    transferHead.style.opacity = "0";
-  }
-
-  function triggerTransfer(stationIdx) {
-    var cfg = INTERCHANGES[stationIdx];
-    if (!cfg) {
-      clearTransfer();
-      return;
-    }
-    transferActiveIdx = stationIdx;
-    transferPath.setAttribute("d", cfg.d);
-    transferPath.setAttribute("stroke", cfg.color);
-    transferHead.setAttribute("d", cfg.d);
-
-    var segLen = transferPath.getTotalLength();
-    transferPath.classList.remove("is-sweeping", "is-fading");
-    transferPath.style.strokeDasharray = segLen.toFixed(1) + " " + segLen.toFixed(1);
-    transferPath.style.strokeDashoffset = segLen.toFixed(1);
-
-    transferHead.style.transition = "none";
-    transferHead.style.strokeDasharray = "68 " + (segLen + 90).toFixed(1);
-    transferHead.style.strokeDashoffset = "68";
-    transferHead.style.opacity = "0.95";
-
-    void transferPath.getBoundingClientRect();
-
-    transferPath.classList.add("is-sweeping");
-    transferPath.style.strokeDashoffset = "0";
-    transferHead.style.transition =
-      "stroke-dashoffset 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease 360ms";
-    transferHead.style.strokeDashoffset = (-segLen).toFixed(1);
-    transferHead.style.opacity = "0";
+  function closeDoors() {
+    clearTimeout(doorTimer);
+    train.classList.remove("doors-open");
   }
 
   function setActive(i, instant) {
@@ -604,22 +544,16 @@
     if (!instant && prev !== -1) {
       var pulseColor = (lines.length && LINE_META[lines[lines.length - 1]])
         ? LINE_META[lines[lines.length - 1]].hex
-        : "#189D9C";
+        : "#00933C";
       spawnStationPulse(stations[i], pulseColor);
-      surgeServingLines(lines);
-      blinkDoors();
-      triggerTransfer(i);
-    } else if (INTERCHANGES[i]) {
-      triggerTransfer(i);
-    } else {
-      clearTransfer();
+      cycleDoors();
     }
   }
 
   function stationForPos(pos) {
     var lastIdx = stopLen.length - 1;
     if (lastIdx <= 0) return 0;
-    if (pos >= stopLen[lastIdx] - 18) return lastIdx;
+    if (pos >= stopLen[lastIdx] - 12) return lastIdx;
     for (var s = 0; s < lastIdx; s++) {
       if (pos <= stopLen[s + 1] + 0.01) {
         var span = Math.max(1, stopLen[s + 1] - stopLen[s]);
@@ -649,8 +583,8 @@
   }
 
   function renderFrame(pos, moving, instant) {
-    trace.style.strokeDashoffset = Math.max(0, total - pos).toFixed(1);
     placeTrain(pos);
+    if (moving) closeDoors();
     train.classList.toggle("is-moving", moving);
     setActive(stationForPos(pos), instant);
   }
@@ -663,7 +597,7 @@
     lastTime = now;
 
     var diff = targetPos - currentPos;
-    if (Math.abs(diff) > 680) {
+    if (Math.abs(diff) > 540) {
       currentPos = targetPos;
     } else if (Math.abs(diff) <= 0.3) {
       currentPos = targetPos;
@@ -678,6 +612,10 @@
       rafId = requestAnimationFrame(tick);
     } else {
       lastTime = 0;
+      /* If train just finished gliding to a docked station, open doors cleanly */
+      if (!scrollInTransit) {
+        cycleDoors();
+      }
     }
   }
 
@@ -729,8 +667,7 @@
 
     if (mode === "static") {
       stopLoop();
-      clearTransfer();
-      trace.style.strokeDashoffset = "0";
+      closeDoors();
       stations.forEach(function (st) {
         st.classList.add("lit");
         st.classList.remove("here");
@@ -739,17 +676,30 @@
         lineMap[key].powered = true;
         lineMap[key].live.classList.add("is-powered");
         lineMap[key].live.style.strokeDashoffset = "0";
+        if (bulletsByLine[key]) {
+          bulletsByLine[key].forEach(function (b) { b.classList.add("is-powered"); });
+        }
+        if (extByLine[key]) {
+          extByLine[key].forEach(function (e) { e.classList.add("is-powered"); });
+        }
       });
     } else if (mode === "off") {
       stopLoop();
-      clearTransfer();
+      closeDoors();
     } else if (mode === "on") {
       active = -1;
+      currentLineKey = "";
       cardRendered = false;
       Object.keys(lineMap).forEach(function (key) {
         lineMap[key].powered = false;
-        lineMap[key].live.classList.remove("is-powered", "sw-line-surge");
+        lineMap[key].live.classList.remove("is-powered");
         lineMap[key].live.style.strokeDashoffset = lineMap[key].len.toFixed(1);
+        if (bulletsByLine[key]) {
+          bulletsByLine[key].forEach(function (b) { b.classList.remove("is-powered"); });
+        }
+        if (extByLine[key]) {
+          extByLine[key].forEach(function (e) { e.classList.remove("is-powered"); });
+        }
       });
       measure();
       syncFromScroll(true);

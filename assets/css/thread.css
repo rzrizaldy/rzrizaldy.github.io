@@ -789,21 +789,471 @@
   }
 }
 
+/* Keep strip-map chrome hidden in desktop interactive subway mode (sr-only accessibility intact) */
+.thread .sw-mhead-title,
+.strip-legend,
+.strip-foot {
+  display: none;
+}
+
+#thread.subway-on .strip-legend,
+#thread.subway-on .strip-foot,
+#thread.subway-on .strip-toggle,
+#thread.subway-on .strip-bullets,
+#thread.subway-on .dots-wrap:focus-within .strip-row {
+  display: none;
+}
+
+/* =====================================================================
+ * Day Vignelli NYC Subway Car Strip Map (<= 900px & reduced motion)
+ * ===================================================================== */
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap {
+  margin: 0;
+  max-width: none;
+  padding: 28px var(--edge) 52px;
+  background: #FFFFFF;
+  color: #141414;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+#thread.thread.subway-static .dots-wrap.is-stripmap {
+  border-top: 2px solid #141414;
+  padding-top: 32px;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .rail-bg,
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .rail-fill,
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .rail-head {
+  display: none !important;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dots {
+  max-width: 980px;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  opacity: 1;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot .pin {
+  flex: 0 0 36px;
+  width: 36px;
+  min-height: 0;
+  position: relative;
+  z-index: 2;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot:not(:last-child) .pin::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 26px;
+  bottom: -26px;
+  width: 6px;
+  background: #141414;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot:nth-last-child(2) .pin::after {
+  background: repeating-linear-gradient(
+    to bottom,
+    #141414 0px,
+    #141414 8px,
+    transparent 8px,
+    transparent 15px
+  );
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot .pin i {
+  position: absolute;
+  left: 9px;
+  top: 17px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid #141414;
+  transform: none;
+  animation: none;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+  z-index: 3;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot .pin i::after {
+  display: none;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot.is-open:not(.next) .pin i {
+  background: #141414;
+  box-shadow: inset 0 0 0 3px #FFFFFF;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot.next .pin i {
+  background: #FFFFFF !important;
+  border: 3px dashed #141414;
+  box-shadow: none;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot .body {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  transform: none;
+  transition: none;
+  border-bottom: 1px solid #E5E5E5;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot:last-child .body {
+  border-bottom: 0;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding: 15px 44px 15px 0;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-head {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  pointer-events: none;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot h3 {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: #141414;
+  transition: none;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot .when {
+  flex: 0 0 auto;
+  flex-basis: auto;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0;
+  padding: 0;
+  transform: none;
+  transition: none;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot .when .yr,
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot .when span:last-child {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #5E5E5E;
+  transition: none;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot .when .yr::after {
+  content: " · ";
+  white-space: pre;
+  color: #5E5E5E;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-bullets {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-bullet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--b);
+  color: #FFFFFF;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  user-select: none;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-bullet-sm {
+  width: 19px;
+  height: 19px;
+  font-size: 11px;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-toggle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px 0 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: pointer;
+  -webkit-tap-highlight-color: rgba(0, 57, 166, 0.12);
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-toggle:focus-visible {
+  outline: 2px solid #0039A6;
+  outline-offset: -2px;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-icon {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid #CFCFCF;
+  background: #FFFFFF;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-toggle:hover .strip-icon {
+  border-color: #141414;
+  background: #F4F4F4;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-icon::before,
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #141414;
+  transform: translate(-50%, -50%);
+  transition: transform 160ms ease, opacity 160ms ease, background-color 140ms ease;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-icon::before {
+  width: 12px;
+  height: 2px;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-icon::after {
+  width: 2px;
+  height: 12px;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-toggle[aria-expanded="true"] .strip-icon {
+  background: #141414;
+  border-color: #141414;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-toggle[aria-expanded="true"] .strip-icon::before {
+  background: #FFFFFF;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-toggle[aria-expanded="true"] .strip-icon::after {
+  background: #FFFFFF;
+  transform: translate(-50%, -50%) scaleY(0);
+  opacity: 0;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 180ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 180ms;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-panel.is-open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 180ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-panel-in {
+  overflow: hidden;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-panel p {
+  margin: 0;
+  padding: 0 36px 16px 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #2B2B2B;
+  max-width: 60ch;
+  transition: none;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot.next .strip-panel p {
+  padding-bottom: 0;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-panel a {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  margin: 0 0 18px 0;
+  padding: 10px 18px;
+  background: #141414;
+  color: #FFFFFF;
+  border: 1px solid #141414;
+  border-radius: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-panel a:hover {
+  background: #0039A6;
+  border-color: #0039A6;
+  color: #FFFFFF;
+}
+
+#thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-panel a:focus-visible {
+  outline: 2px solid #0039A6;
+  outline-offset: 3px;
+}
+
+@media (min-width: 600px) {
+  #thread.thread:not(.subway-on) .dots-wrap.is-stripmap .strip-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  #thread.thread:not(.subway-on) .dots-wrap.is-stripmap .dot h3 {
+    font-size: 18px;
+  }
+}
+
 @media (max-width: 900px) {
-  .rail-bg,
-  .rail-fill,
+  /* Day Vignelli NYC Subway Car Strip Map inside #thread */
+  #thread.thread {
+    padding: 0;
+    background: #FFFFFF;
+    color: #141414;
+    border-bottom: 1px solid #141414;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  #thread.thread .thread-head {
+    position: relative;
+    margin: 0;
+    max-width: none;
+    padding: 32px var(--edge) 24px;
+    background: #141414;
+    color: #FFFFFF;
+    gap: 0;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  #thread.thread .thread-head::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: #FFFFFF;
+    margin-bottom: 14px;
+  }
+
+  #thread.thread .sw-mhead-title {
+    display: block;
+    margin: 0 0 6px 0;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: clamp(32px, 9.5vw, 46px);
+    line-height: 1.02;
+    letter-spacing: -0.028em;
+    color: #FFFFFF;
+  }
+
+  #thread.thread .thread-head h2 {
+    margin: 0;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: clamp(16px, 4.4vw, 22px);
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+    color: #FFFFFF;
+  }
+
+  #thread.thread .dots-wrap.is-stripmap .strip-foot {
+    display: block;
+    margin: 24px 0 0;
+    padding-top: 14px;
+    max-width: 980px;
+    border-top: 1px solid #E2E2DE;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #5E5E5E;
+  }
+
+  #thread.thread .dots-wrap.is-stripmap .strip-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    list-style: none;
+    margin: 0 0 14px 0;
+    padding: 0 0 14px 0;
+    max-width: 980px;
+    border-bottom: 2px solid #141414;
+  }
+
+  #thread.thread .dots-wrap.is-stripmap .strip-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #141414;
+  }
+
+  /* Night #projects spine & layout (UNCHANGED from Round 2) */
   .trunk-bg,
   .trunk {
     left: 22px;
-  }
-
-  .rail-head {
-    left: 23.5px;
-  }
-
-  .dot .when {
-    flex-basis: 100%;
-    padding: 0 0 8px var(--rail);
   }
 
   .lines-head h2 {
@@ -834,6 +1284,44 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Day Vignelli ground for #thread (static diagram + strip map below, zero motion) */
+  #thread.thread {
+    padding-top: 0;
+    padding-bottom: 0;
+    background: #FFFFFF;
+    color: #141414;
+    border-bottom: 1px solid #141414;
+  }
+
+  .thread .thread-head {
+    margin: 0;
+    max-width: none;
+    padding: 32px var(--edge) 24px;
+    background: #141414;
+    color: #FFFFFF;
+    gap: 0;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  .thread .thread-head::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: #FFFFFF;
+    margin-bottom: 14px;
+  }
+
+  .thread .thread-head h2 {
+    margin: 0;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: clamp(24px, 3vw, 38px);
+    line-height: 1.14;
+    letter-spacing: -0.025em;
+    color: #FFFFFF;
+  }
+
   .rail-fill {
     clip-path: none !important;
   }
@@ -859,6 +1347,11 @@
   .dot p,
   .dot .body a,
   .dot .pin i,
+  .strip-icon,
+  .strip-icon::before,
+  .strip-icon::after,
+  .strip-panel,
+  .strip-panel a,
   .line .name,
   .line::before,
   .stops li,
@@ -875,28 +1368,9 @@
     opacity: 1 !important;
   }
 
-  .dot .when .yr {
-    color: var(--subtle);
-  }
-
-  .dot .when span:last-child,
-  .dot p {
-    color: var(--muted);
-  }
-
-  .dot h3,
-  .dot .body a {
-    color: var(--ink);
-  }
-
   .dot .when,
   .dot .body {
     transform: none !important;
-  }
-
-  .dot .pin i {
-    background: var(--c);
-    transform: scale(1.12);
   }
 
   .dot .pin i::after {
