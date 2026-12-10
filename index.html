@@ -23,8 +23,10 @@
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/globe.css">
 <link rel="stylesheet" href="assets/css/thread.css">
+<link rel="stylesheet" href="assets/css/subway.css">
 <script src="assets/js/globe.js" defer></script>
 <script src="assets/js/thread.js" defer></script>
+<script src="assets/js/subway.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -106,18 +108,52 @@
   <div class="thread-head">
     <h2 id="thread-h">How the dots <i class="w">connect</i>.</h2>
   </div>
+  <div class="subway" aria-hidden="true">
+    <div class="sw-stage">
+      <svg class="sw-map" viewBox="0 0 2048 1280" preserveAspectRatio="xMidYMid meet">
+      <path class="sw-line" stroke="#8FA3B8" d="M1260 438 L1540 438 M1549 411 L1829 691 M1829 700 L1829 140"/>
+      <path class="sw-line" stroke="#9A8A94" d="M980 700 L1260 420 L1540 420 M1531 429 L1811 709 M1811 700 L1811 140"/>
+      <path class="sw-line" stroke="#189D9C" d="M700 700 L860 540 L1100 540 L1260 700 L1260 420 M1260 402 L1540 402 M1540 420 L1820 140"/>
+      <path class="sw-line" stroke="#FFFFFF" d="M60 1060 L140 980 L420 700 M420 718 L980 718"/>
+      <path class="sw-line" stroke="#E0374A" d="M420 700 L2048 700"/>
+      <path id="sw-route" class="sw-trace" d="M140 980 L420 700 L1260 700 L1260 420 L1540 420 L1820 700 L1820 140"/>
+      <g class="sw-st" data-x="140" data-y="980" data-lines="mea"><circle cx="140" cy="980" r="22"/><text class="nm" x="185" y="992" text-anchor="start">ITB</text><text class="yr" x="185" y="1024" text-anchor="start">2014 to 2018</text></g>
+      <g class="sw-st" data-x="420" data-y="700" data-lines="mea tel"><circle cx="420" cy="700" r="30"/><text class="nm" x="420" y="615" text-anchor="middle">Lazada</text><text class="yr" x="420" y="647" text-anchor="middle">2017</text></g>
+      <g class="sw-st" data-x="700" data-y="700" data-lines="tel geo"><circle cx="700" cy="700" r="26"/><text class="nm" x="700" y="778" text-anchor="middle">Consultative Insight</text><text class="yr" x="700" y="810" text-anchor="middle">2018 to 2020</text></g>
+      <g class="sw-st" data-x="980" data-y="700" data-lines="tel mea ai"><circle cx="980" cy="700" r="30"/><text class="nm" x="980" y="836" text-anchor="middle">Data Scientist</text><text class="yr" x="980" y="868" text-anchor="middle">2020 to 2025</text></g>
+      <g class="sw-st" data-x="1260" data-y="700" data-lines="tel geo"><circle cx="1260" cy="700" r="26"/><text class="nm" x="1260" y="778" text-anchor="middle">EcoFlow</text><text class="yr" x="1260" y="810" text-anchor="middle">2024 to 2025</text></g>
+      <g class="sw-st" data-x="1260" data-y="420" data-lines="geo ai pol"><rect x="1234" y="378" width="52" height="84" rx="26"/><text class="nm" x="1215" y="418" text-anchor="end">Carnegie Mellon</text><text class="yr" x="1215" y="450" text-anchor="end">2025 onward</text></g>
+      <g class="sw-st" data-x="1540" data-y="420" data-lines="geo ai pol"><rect x="1514" y="378" width="52" height="84" rx="26"/><text class="nm" x="1500" y="505" text-anchor="end">URA</text><text class="yr" x="1500" y="537" text-anchor="end">2026</text></g>
+      <g class="sw-st" data-x="1820" data-y="700" data-lines="tel ai pol"><circle cx="1820" cy="700" r="30"/><text class="nm" x="1820" y="792" text-anchor="middle">Vitamin Bob</text><text class="yr" x="1820" y="824" text-anchor="middle">2026</text></g>
+      <g class="sw-st planned" data-x="1820" data-y="140" data-lines="geo ai pol"><circle cx="1820" cy="140" r="30"/><text class="nm" x="1868" y="150" text-anchor="start">Next</text><text class="yr" x="1868" y="182" text-anchor="start">Your team</text></g>
+      <g class="sw-train"><g class="sw-car"><rect class="car" x="-35" y="-14" width="70" height="28" rx="9"/><rect class="win" x="-24" y="-6" width="14" height="12" rx="2"/><rect class="win" x="-6" y="-6" width="14" height="12" rx="2"/><rect class="win" x="12" y="-6" width="14" height="12" rx="2"/></g><g class="sw-car"><rect class="car" x="-35" y="-14" width="70" height="28" rx="9"/><rect class="win" x="-24" y="-6" width="14" height="12" rx="2"/><rect class="win" x="-6" y="-6" width="14" height="12" rx="2"/><rect class="win" x="12" y="-6" width="14" height="12" rx="2"/></g><g class="sw-car"><rect class="car" x="-35" y="-14" width="70" height="28" rx="9"/><rect class="win" x="-24" y="-6" width="14" height="12" rx="2"/><rect class="win" x="-6" y="-6" width="14" height="12" rx="2"/><rect class="win" x="12" y="-6" width="14" height="12" rx="2"/></g></g>
+      </svg>
+      <div class="sw-head">
+        <h2>How the dots <i class="w">connect</i>.</h2>
+        <p>Each line is a kind of knowledge. The stations are where I used them together.</p>
+        <ul class="sw-legend">
+          <li style="--c:#189D9C"><i></i>Geospatial</li>
+          <li style="--c:#E0374A"><i></i>Telco &amp; Market</li>
+          <li style="--c:#FFFFFF"><i></i>Measurement</li>
+          <li style="--c:#9A8A94"><i></i>AI &amp; Agents</li>
+          <li style="--c:#8FA3B8"><i></i>Policy &amp; Health</li>
+        </ul>
+      </div>
+      <div class="sw-card" aria-live="off"></div>
+    </div>
+  </div>
   <div class="dots-wrap" id="dots-wrap">
     <span class="rail-bg" aria-hidden="true"></span><span class="rail-fill" aria-hidden="true"></span>
     <ol class="dots" id="dots" style="list-style:none;padding-left:0;margin-top:0;margin-bottom:0">
       <li class="dot" style="--c:var(--red)"><div class="when"><span class="yr">2014 to 2018</span><span>Bandung</span></div><div class="pin"><i></i></div><div class="body"><h3>ITB · Information Systems &amp; Technology</h3><p>Studied information systems, mostly databases and statistics, and entered every data competition I could.</p></div></li>
-      <li class="dot" style="--c:var(--red)"><div class="when"><span class="yr">2017</span><span>Jakarta</span></div><div class="pin"><i></i></div><div class="body"><h3>Lazada · market intelligence intern</h3><p>Ran a promo campaign for younger shoppers that took click-through from 0.5% to 4%.</p></div></li>
+      <li class="dot" style="--c:var(--red)"><div class="when"><span class="yr">2017</span><span>Jakarta</span></div><div class="pin"><i></i></div><div class="body"><h3>Lazada · Market Intelligence Intern</h3><p>Ran a promo campaign for younger shoppers that took click-through from 0.5% to 4%.</p></div></li>
       <li class="dot" style="--c:var(--red)"><div class="when"><span class="yr">2018 to 2020</span><span>Jakarta</span></div><div class="pin"><i></i></div><div class="body"><h3>Telkomsel · Consultative Insight</h3><p>Joined as a management trainee and helped build a new team selling aggregated mobility data to ride-hailing and e-commerce companies.</p></div></li>
       <li class="dot" style="--c:var(--red)"><div class="when"><span class="yr">2020 to 2025</span><span>Jakarta</span></div><div class="pin"><i></i></div><div class="body"><h3>Telkomsel · Data Scientist</h3><p>Five years of models someone had to act on: loan models for the Emergency Package, an app-install predictor, and a monthly mobility pipeline.</p></div></li>
-      <li class="dot" style="--c:var(--red)"><div class="when"><span class="yr">2024 to 2025</span><span>Jakarta · Singapore</span></div><div class="pin"><i></i></div><div class="body"><h3>EcoFlow · founder</h3><p>A side venture that used telco data to plan crowd-aware trips. Our Singtel Group team won Action for Change 2024, and it now runs as Telkomsel Travel Assistant.</p></div></li>
+      <li class="dot" style="--c:var(--red)"><div class="when"><span class="yr">2024 to 2025</span><span>Jakarta · Singapore</span></div><div class="pin"><i></i></div><div class="body"><h3>EcoFlow · Founder</h3><p>A side venture that used telco data to plan crowd-aware trips. Our Singtel Group team won Action for Change 2024, and it now runs as Telkomsel Travel Assistant.</p></div></li>
       <li class="dot" style="--c:var(--teal)" data-merge><div class="when"><span class="yr">2025 onward</span><span>Pittsburgh</span></div><div class="pin"><i></i></div><div class="body"><h3>Carnegie Mellon Heinz College</h3><p>Came to Pittsburgh on an LPDP scholarship for a master's in public policy and data analytics.</p></div></li>
-      <li class="dot" style="--c:var(--white)"><div class="when"><span class="yr">2026</span><span>Pittsburgh</span></div><div class="pin"><i></i></div><div class="body"><h3>URA · geospatial intelligence</h3><p>A summer at the city's redevelopment authority. Built a monitoring platform, dashboard and contractor portal on ArcGIS, then handed the repo to the GIS team.</p></div></li>
-      <li class="dot" style="--c:var(--white)"><div class="when"><span class="yr">2026</span><span>Seoul, Korea</span></div><div class="pin"><i></i></div><div class="body"><h3>Vitamin Bob · World Bank hackathon</h3><p>With three teammates, built a voice line that helps parents of sick children reach care sooner. It won the Health track in Seoul.</p></div></li>
-      <li class="dot next" style="--c:var(--white)"><div class="when"><span class="yr">Next</span><span>Your team</span></div><div class="pin"><i></i></div><div class="body"><h3>The next dot</h3><p>Looking for forward-deployed work in AI analytics, mobility and GIS.</p><a href="#hire">Start a conversation</a></div></li>
+      <li class="dot" style="--c:var(--white)"><div class="when"><span class="yr">2026</span><span>Pittsburgh</span></div><div class="pin"><i></i></div><div class="body"><h3>URA · Geospatial Intelligence</h3><p>A summer at the city's redevelopment authority. Built a monitoring platform, dashboard and contractor portal on ArcGIS, then handed the repo to the GIS team.</p></div></li>
+      <li class="dot" style="--c:var(--white)"><div class="when"><span class="yr">2026</span><span>Seoul, Korea</span></div><div class="pin"><i></i></div><div class="body"><h3>Vitamin Bob · World Bank Hackathon</h3><p>With three teammates, built a voice line that helps parents of sick children reach care sooner. It won the Health track in Seoul.</p></div></li>
+      <li class="dot next" style="--c:var(--white)"><div class="when"><span class="yr">Next</span><span>Your team</span></div><div class="pin"><i></i></div><div class="body"><h3>The Next Dot</h3><p>Looking for forward-deployed work in AI analytics, mobility and GIS.</p><a href="#hire">Start a Conversation</a></div></li>
     </ol>
   </div>
 </section>
@@ -127,42 +163,78 @@
     <span class="trunk" aria-hidden="true"></span>
     <div class="lines-head"><div><h2 id="lines-h">Where the dots <i class="w">lead</i>.</h2></div></div>
     <div class="line" style="--c:var(--teal)">
-      <span class="name">Mobility</span>
+      <span class="name">Geospatial</span>
       <svg class="branch" viewBox="0 0 60 41" aria-hidden="true"><path d="M0 0 C0 28, 14 40, 60 40" pathLength="1"/></svg>
       <div class="track"><ul class="stops">
         <li data-slug="nyc-transit"><a href="https://nyc-transit-intel.netlify.app" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>NYC Transit Access</em></a></li>
         <li data-slug="pgh-atlas"><a href="https://rzrizaldy.github.io/pgh-transit-atlas/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>PGH Transit Atlas</em></a></li>
         <li data-slug="chicago-crash"><a href="https://rzrizaldy.github.io/chicago_crash_dashboard/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Chicago Crash Intel</em></a></li>
-        <li data-slug="big-yellow-taxi"><span class="s"></span><em>Big Yellow Taxi</em></li>
-        <li data-slug="ecoflow"><span class="s"></span><em>EcoFlow</em></li>
+        <li data-slug="jkt-drivetime"><a href="https://rzrizaldy.github.io/jkt-drivetime/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Jakarta Drive-Time</em></a></li>
+        <li data-slug="map-truth"><a href="https://map-truth.vercel.app" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>MapTruth</em></a></li>
+        <li data-slug="oncost"><a href="oncost/"><span class="s" aria-hidden="true"></span><em>OnCost</em></a></li>
       </ul></div>
     </div>
     <div class="line" style="--c:var(--red)">
-      <span class="name">Public &amp; development</span>
+      <span class="name">Telco &amp; Market</span>
       <svg class="branch" viewBox="0 0 60 41" aria-hidden="true"><path d="M0 0 C0 28, 14 40, 60 40" pathLength="1"/></svg>
       <div class="track"><ul class="stops">
-        <li data-slug="vitamin-bob"><span class="s"></span><em>Vitamin Bob</em></li>
-        <li data-slug="ura-monitoring"><span class="s"></span><em>URA monitoring</em></li>
-        <li data-slug="ai-surveillance"><a href="assets/hackathon-ai-policy.pdf" target="_blank" rel="noreferrer" aria-label="AI surveillance policy, 2nd place (PDF)"><span class="s" aria-hidden="true"></span><em>AI surveillance policy, 2nd</em></a></li>
+        <li data-slug="ecoflow"><span class="s"></span><em>EcoFlow</em></li>
+        <li data-slug="install-predictor"><span class="s"></span><em>Install Predictor</em></li>
+        <li data-slug="night-market"><a href="https://rzrizaldy.github.io/cmu_f26_data_to_action_nightmarket_dashboard/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Night Market Explorer</em></a></li>
+        <li data-slug="family-table"><a href="https://rzrizaldy.github.io/pnc_csl_2026/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Family Table</em></a></li>
+        <li data-slug="gelitik"><a href="https://gelitik.allrize.tech" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Gelitik</em></a></li>
       </ul></div>
     </div>
-    <div class="line" style="--c:var(--white)">
+    <div class="line" style="--c:#FFFFFF">
       <span class="name">Measurement</span>
       <svg class="branch" viewBox="0 0 60 41" aria-hidden="true"><path d="M0 0 C0 28, 14 40, 60 40" pathLength="1"/></svg>
       <div class="track"><ul class="stops">
-        <li data-slug="emergency-package"><span class="s"></span><em>Emergency Package model</em></li>
-        <li data-slug="tsurvey"><a href="https://tsurvey.id" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>tSurvey sampling</em></a></li>
-        <li data-slug="install-predictor"><span class="s"></span><em>Install predictor</em></li>
+        <li data-slug="emergency-package"><span class="s"></span><em>Emergency Package Model</em></li>
+        <li data-slug="tsurvey"><a href="https://tsurvey.id" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>tSurvey Sampling</em></a></li>
+        <li data-slug="big-yellow-taxi"><a href="https://rzrizaldy.github.io/big-think-yellow-taxi/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Big Yellow Taxi</em></a></li>
+        <li data-slug="crypto-volatility"><a href="https://rzrizaldy.github.io/crypto_volatility_pages/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Crypto Volatility</em></a></li>
+        <li data-slug="disney-vision"><a href="https://rzrizaldy.github.io/disney-ig-vision-dashboard/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Disney IG Vision</em></a></li>
       </ul></div>
     </div>
     <div class="line" style="--c:var(--plum)">
-      <span class="name">Agentic AI</span>
+      <span class="name">AI &amp; Agents</span>
       <svg class="branch" viewBox="0 0 60 41" aria-hidden="true"><path d="M0 0 C0 28, 14 40, 60 40" pathLength="1"/></svg>
       <div class="track"><ul class="stops">
-        <li data-slug="tuyul"><a href="os.html#tuyul"><span class="s" aria-hidden="true"></span><em>Tuyul trading</em></a></li>
-        <li data-slug="lpdp-ctrlf"><a href="https://lpdpfind.allrize.tech" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>LPDP CTRL+F</em></a></li>
+        <li data-slug="tuyul"><a href="os.html#tuyul"><span class="s" aria-hidden="true"></span><em>Tuyul Trading</em></a></li>
         <li data-slug="twin-md"><a href="https://rzrizaldy.github.io/twin_md/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>twin.md</em></a></li>
+        <li data-slug="lpdp-ctrlf"><a href="https://lpdpfind.allrize.tech" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>LPDP CTRL+F</em></a></li>
+        <li data-slug="city-permit"><a href="https://rzrizaldy.github.io/city-permit-agent/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>City Permit Agent</em></a></li>
+        <li data-slug="ready-check"><a href="https://rzrizaldy.github.io/ready-check-prototype/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Ready-Check</em></a></li>
+      </ul></div>
+    </div>
+    <div class="line" style="--c:#8FA3B8">
+      <span class="name">Policy &amp; Health</span>
+      <svg class="branch" viewBox="0 0 60 41" aria-hidden="true"><path d="M0 0 C0 28, 14 40, 60 40" pathLength="1"/></svg>
+      <div class="track"><ul class="stops">
+        <li data-slug="vitamin-bob"><a href="https://vitamin-bob.vercel.app/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Vitamin Bob</em></a></li>
+        <li data-slug="ura-monitoring"><span class="s"></span><em>URA Monitoring</em></li>
+        <li data-slug="peat-to-lungs"><a href="https://rzrizaldy.github.io/peat-to-lungs/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Peat to Lungs</em></a></li>
+        <li data-slug="ai-surveillance"><a href="assets/hackathon-ai-policy.pdf" target="_blank" rel="noreferrer" aria-label="AI Surveillance Policy, 2nd (PDF)"><span class="s" aria-hidden="true"></span><em>AI Surveillance Policy, 2nd</em></a></li>
+      </ul></div>
+    </div>
+    <div class="line" style="--c:#B4B4B4">
+      <span class="name">Built for People</span>
+      <svg class="branch" viewBox="0 0 60 41" aria-hidden="true"><path d="M0 0 C0 28, 14 40, 60 40" pathLength="1"/></svg>
+      <div class="track"><ul class="stops">
         <li data-slug="bukugambar"><a href="https://colorize.allrize.tech/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>BukuGambar.AI</em></a></li>
+        <li data-slug="quran-turn"><a href="https://quran.allrize.tech" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Quran Turn</em></a></li>
+        <li data-slug="iqrava"><a href="https://iqrava.vercel.app" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Iqrava</em></a></li>
+        <li data-slug="sorot"><a href="https://rzrizaldy.github.io/sorot/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Sorot</em></a></li>
+        <li data-slug="tether"><a href="https://rzrizaldy.github.io/tether/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Tether</em></a></li>
+      </ul></div>
+    </div>
+    <div class="line" style="--c:#7FCFCE">
+      <span class="name">Teaching</span>
+      <svg class="branch" viewBox="0 0 60 41" aria-hidden="true"><path d="M0 0 C0 28, 14 40, 60 40" pathLength="1"/></svg>
+      <div class="track"><ul class="stops">
+        <li data-slug="hw02-rag"><a href="https://rzrizaldy.github.io/hw02-rag-companion/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>HW02 RAG Companion</em></a></li>
+        <li data-slug="lab02-rag"><a href="https://rzrizaldy.github.io/cmu_f26_genai_lab02_rag_companion/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Lab 02 RAG Companion</em></a></li>
+        <li data-slug="lab03-ai4ds"><a href="https://rzrizaldy.github.io/cmu_f26_genai_lab03_ai4ds_companion/" target="_blank" rel="noreferrer"><span class="s" aria-hidden="true"></span><em>Lab 03 AI for Data Science</em></a></li>
       </ul></div>
     </div>
   </div>

@@ -1,0 +1,47 @@
+/* Knowledge metro: lines are kinds of knowledge, stations are stops on the CV. */
+.subway{display:none;position:relative}
+.thread.subway-on .subway{display:block;height:520vh}
+.thread.subway-on .dots-wrap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.thread.subway-on .thread-head{display:none}
+.thread.subway-on{padding-top:0}
+
+.sw-stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--ground)}
+.sw-stage::before{content:"";position:absolute;inset:0;background:url(../topo-confluence.svg) center/cover no-repeat;opacity:.42}
+.sw-map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sw-line{fill:none;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+.sw-trace{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.sw-st circle,.sw-st rect{fill:var(--ground);stroke:#fff;stroke-width:7;transition:fill .4s cubic-bezier(.16,1,.3,1)}
+.sw-st.planned circle{stroke-dasharray:10 8}
+.sw-st .nm{font-family:var(--sans);font-weight:700;font-size:34px;fill:#fff}
+.sw-st .yr{font-family:var(--sans);font-size:24px;fill:var(--subtle)}
+.sw-st text{opacity:.45;transition:opacity .4s}
+.sw-st.lit text{opacity:1}
+.sw-st.lit circle,.sw-st.lit rect{fill:#fff}
+.sw-st.planned.lit circle{fill:var(--ground)}
+.sw-st.here circle,.sw-st.here rect{stroke:var(--teal)}
+.sw-train rect.car{fill:#fff}
+.sw-train rect.win{fill:#141414}
+
+.sw-head{position:absolute;top:120px;left:var(--edge);max-width:520px;display:flex;flex-direction:column;gap:14px;pointer-events:none}
+.sw-head h2{margin:0}
+.sw-head p{margin:0;font-size:17px;line-height:1.55;color:var(--muted)}
+.sw-legend{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--muted)}
+.sw-legend li{display:flex;align-items:center;gap:10px}
+.sw-legend i{width:28px;height:6px;border-radius:3px;background:var(--c);display:block}
+
+.sw-card{position:absolute;right:var(--edge);bottom:56px;width:min(440px,40vw);background:rgba(20,20,20,.92);border:1px solid var(--line);padding:22px 24px;display:flex;flex-direction:column;gap:8px}
+.sw-card .meta{font-size:14px;color:var(--subtle)}
+.sw-card h3{margin:0;font-size:24px;line-height:1.2}
+.sw-card p{margin:0;font-size:16px;line-height:1.55;color:var(--muted)}
+.sw-card .lines{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sw-card .lines span{font-size:12px;padding:3px 8px;border:1px solid var(--c);color:var(--ink)}
+.sw-card a{font-size:15px;font-weight:700}
+.sw-card.swap{animation:swCard .45s cubic-bezier(.16,1,.3,1)}
+@keyframes swCard{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* Reduced motion: no pinning, no train; the whole map shows, with the list below it. */
+.thread.subway-static .subway{display:block;height:auto}
+.thread.subway-static .sw-stage{position:relative;height:auto;aspect-ratio:2048/1280}
+.thread.subway-static .sw-train,.thread.subway-static .sw-card{display:none}
+.thread.subway-static .sw-head{position:static;padding:96px var(--edge) 24px;max-width:none}
+.thread.subway-static .sw-stage .sw-head{display:none}
