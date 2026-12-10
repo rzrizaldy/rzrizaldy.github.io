@@ -1,0 +1,122 @@
+/* globe */
+.globe {
+  position: absolute;
+  top: -96px;
+  right: 0;
+  width: 52%;
+  height: 960px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.globe:active {
+  cursor: grabbing;
+}
+
+.globe canvas,
+.globe .topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.globe .topo {
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hud {
+  position: absolute;
+  top: 120px;
+  left: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+}
+
+.hud .k {
+  color: var(--teal);
+  letter-spacing: .16em;
+}
+
+.hud .v {
+  font-size: 13px;
+  color: #fff;
+}
+
+.hud .c {
+  color: var(--subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-r {
+  position: absolute;
+  top: 120px;
+  right: 28px;
+  text-align: right;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--subtle);
+  line-height: 1.7;
+}
+
+.views {
+  position: absolute;
+  left: 28px;
+  bottom: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.views button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  background: rgba(20, 20, 20, .78);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+
+.views button[aria-pressed="true"] {
+  background: #fff;
+  color: #141414;
+}
+
+@media (max-width: 900px) {
+  .hud-r {
+    display: none;
+  }
+
+  .globe {
+    position: relative;
+    top: auto;
+    width: 100%;
+    height: 560px;
+    margin-top: 32px;
+  }
+
+  .hud,
+  .hud-r {
+    top: 24px;
+  }
+
+  .views {
+    bottom: 20px;
+    left: 16px;
+  }
+}
