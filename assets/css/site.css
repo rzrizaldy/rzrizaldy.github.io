@@ -386,3 +386,20 @@ footer a {
 /* ITB keeps its original round seal in colour, with its name beside it */
 .mq-group .mq-itb{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:14px;font-weight:700;opacity:.9}
 .mq-group .mq-itb img{filter:none;opacity:1}
+
+/* Closing section: an isometric city block with an elevated line and a station */
+.hire{align-items:center}
+.hire .txt{flex:1 1 440px}
+.hire .cta{margin-top:12px}
+.hire-city{flex:1 1 480px;max-width:640px;margin:0}
+.hire-city svg{width:100%;height:auto;display:block}
+.iso-train{animation:isoTrain 18s linear infinite}
+@keyframes isoTrain{
+  0%{transform:translate(-208px,-120px);opacity:0}
+  8%{opacity:1}
+  86%{opacity:1}
+  100%{transform:translate(277px,160px);opacity:0}
+}
+.hire-city .lamp{animation:isoLamp 2.4s ease-in-out infinite alternate}
+@keyframes isoLamp{from{fill-opacity:.65}to{fill-opacity:1}}
+@media (prefers-reduced-motion: reduce){.iso-train,.hire-city .lamp{animation:none}}

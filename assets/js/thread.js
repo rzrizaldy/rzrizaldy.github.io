@@ -49,11 +49,11 @@
    * Day Vignelli NYC Subway Car Strip Map (<= 900px & reduced motion)
    * ===================================================================== */
   var ROUTE_LINES = {
-    M: { letter: "M", name: "Measurement", color: "#0039A6" },
-    T: { letter: "T", name: "Telco & Market", color: "#FF6319" },
+    M: { letter: "E", name: "Econometrics", color: "#0039A6" },
+    T: { letter: "C", name: "Consumer Insight", color: "#FF6319" },
     G: { letter: "G", name: "Geospatial", color: "#00933C" },
     A: { letter: "A", name: "AI & Agents", color: "#B933AD" },
-    P: { letter: "P", name: "Policy & Health", color: "#EE352E" }
+    P: { letter: "P", name: "Public Sector", color: "#EE352E" }
   };
 
   var LEGEND_ORDER = ["G", "T", "M", "A", "P"];

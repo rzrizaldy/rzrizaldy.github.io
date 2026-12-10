@@ -42,10 +42,10 @@
 
   var LINE_META = {
     geo: { letter: "G", name: "Geospatial", hex: "#00933C", entry: 2 },
-    tel: { letter: "T", name: "Telco & Market", hex: "#FF6319", entry: 1 },
-    mea: { letter: "M", name: "Measurement", hex: "#0039A6", entry: 0 },
+    tel: { letter: "C", name: "Consumer Insight", hex: "#FF6319", entry: 1 },
+    mea: { letter: "E", name: "Econometrics", hex: "#0039A6", entry: 0 },
     ai:  { letter: "A", name: "AI & Agents", hex: "#B933AD", entry: 3 },
-    pol: { letter: "P", name: "Policy & Health", hex: "#EE352E", entry: 5 }
+    pol: { letter: "P", name: "Public Sector", hex: "#EE352E", entry: 5 }
   };
 
   var mqSmall = window.matchMedia("(max-width: 900px)");
