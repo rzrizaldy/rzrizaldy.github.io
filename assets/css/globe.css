@@ -128,12 +128,13 @@
   font-family: var(--mono);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 120ms ease;
+  transition: opacity 120ms ease, visibility 0s linear 120ms;
 }
 
 .globe-tip.is-open {
   opacity: 1;
   visibility: visible;
+  transition: opacity 120ms ease, visibility 0s linear 0s;
 }
 
 .globe-tip .tip-name {

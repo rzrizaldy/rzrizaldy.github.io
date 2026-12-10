@@ -25,11 +25,18 @@
     return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
   }
 
-  function hexToRgb(hex) {
+  function hexToRgbArr(hex) {
     var h = hex.replace("#", "");
-    return parseInt(h.slice(0, 2), 16) + "," +
-      parseInt(h.slice(2, 4), 16) + "," +
-      parseInt(h.slice(4, 6), 16);
+    return [
+      parseInt(h.slice(0, 2), 16),
+      parseInt(h.slice(2, 4), 16),
+      parseInt(h.slice(4, 6), 16)
+    ];
+  }
+
+  function hexToRgb(hex) {
+    var a = hexToRgbArr(hex);
+    return a[0] + "," + a[1] + "," + a[2];
   }
 
   var cv = box.querySelector("canvas");
@@ -84,7 +91,10 @@
     { n: "PITTSBURGH", s: "CMU · URA", lat: 40.44, lon: -80.0, c: "#189D9C" },
     { n: "SEOUL", s: "WORLD BANK · WINNER", lat: 37.57, lon: 126.98, c: "#FFFFFF" }
   ];
-  nodes.forEach(function (n) { n.rgb = hexToRgb(n.c); });
+  nodes.forEach(function (n) {
+    n.rgbArr = hexToRgbArr(n.c);
+    n.rgb = n.rgbArr[0] + "," + n.rgbArr[1] + "," + n.rgbArr[2];
+  });
 
   var arcs = [[0, 1], [1, 2], [1, 3], [3, 4]];
 
@@ -135,6 +145,119 @@
     ];
   }
 
+  /* 3D world-space unit solar direction (oblique Atlantic-to-Western-Pacific terminator) */
+  var SUN_DIR = vec({ lat: 22, lon: -35 });
+
+  /* precompute city night-side illumination factor (0 = day, 1 = night) */
+  nodes.forEach(function (n) {
+    var nv = vec(n);
+    var ndotl = nv[0] * SUN_DIR[0] + nv[1] * SUN_DIR[1] + nv[2] * SUN_DIR[2];
+    n.ndotl = ndotl;
+    n.night = 1 - smoothstep(-0.20, 0.25, ndotl);
+  });
+
+  /* precompute world-space solar illumination for each landmass dot once on load */
+  function prepDots(list) {
+    var out = new Array(list.length);
+    for (var i = 0; i < list.length; i++) {
+      var lon = list[i][0];
+      var lat = list[i][1];
+      var cp = Math.cos(lat * D2R);
+      var ndotl = cp * Math.cos(lon * D2R) * SUN_DIR[0] +
+        cp * Math.sin(lon * D2R) * SUN_DIR[1] +
+        Math.sin(lat * D2R) * SUN_DIR[2];
+      out[i] = [lon, lat, smoothstep(-0.24, 0.26, ndotl)];
+    }
+    return out;
+  }
+
+  /* transform world-space sun vector into current orthographic camera basis */
+  function camSun() {
+    var p0 = cam.lat * D2R;
+    var l0 = cam.lon * D2R;
+    var sp = Math.sin(p0);
+    var cp = Math.cos(p0);
+    var sl = Math.sin(l0);
+    var cl = Math.cos(l0);
+    var sx = -sl * SUN_DIR[0] + cl * SUN_DIR[1];
+    var sy = -sp * cl * SUN_DIR[0] - sp * sl * SUN_DIR[1] + cp * SUN_DIR[2];
+    var sz = cp * cl * SUN_DIR[0] + cp * sl * SUN_DIR[1] + sp * SUN_DIR[2];
+    return [sx, sy, sz];
+  }
+
+  /* offscreen 96x96 spherical terminator shading buffer (recomputed only when sun view changes) */
+  var SHADE_N = 96;
+  var shadeCv = document.createElement("canvas");
+  shadeCv.width = SHADE_N;
+  shadeCv.height = SHADE_N;
+  var shadeCtx = shadeCv.getContext("2d");
+  var shadeImg = shadeCtx.createImageData(SHADE_N, SHADE_N);
+  var shadeData = shadeImg.data;
+  var shadeNX = new Float32Array(SHADE_N * SHADE_N);
+  var shadeNY = new Float32Array(SHADE_N * SHADE_N);
+  var shadeNZ = new Float32Array(SHADE_N * SHADE_N);
+  var shadeIn = new Uint8Array(SHADE_N * SHADE_N);
+  var lastSx = 99;
+  var lastSy = 99;
+  var lastSz = 99;
+
+  (function initSphereNormals() {
+    var idx = 0;
+    for (var iy = 0; iy < SHADE_N; iy++) {
+      var v = 1 - ((iy + 0.5) / SHADE_N) * 2;
+      for (var ix = 0; ix < SHADE_N; ix++, idx++) {
+        var u = ((ix + 0.5) / SHADE_N) * 2 - 1;
+        var r2 = u * u + v * v;
+        if (r2 <= 1.06) {
+          var inv = r2 > 1 ? 1 / Math.sqrt(r2) : 1;
+          shadeNX[idx] = u * inv;
+          shadeNY[idx] = v * inv;
+          shadeNZ[idx] = r2 >= 1 ? 0 : Math.sqrt(1 - r2);
+          shadeIn[idx] = 1;
+        }
+      }
+    }
+  })();
+
+  function updateSphereShade(sx, sy, sz) {
+    if (Math.abs(sx - lastSx) + Math.abs(sy - lastSy) + Math.abs(sz - lastSz) < 0.0008) {
+      return;
+    }
+    lastSx = sx;
+    lastSy = sy;
+    lastSz = sz;
+
+    var count = SHADE_N * SHADE_N;
+    for (var i = 0; i < count; i++) {
+      var o = i * 4;
+      if (!shadeIn[i]) {
+        shadeData[o + 3] = 0;
+        continue;
+      }
+      var nz = shadeNZ[i];
+      var ndotl = shadeNX[i] * sx + shadeNY[i] * sy + nz * sz;
+      /* smooth day/night transition across terminator */
+      var day = smoothstep(-0.22, 0.26, ndotl);
+      var lit = ndotl > 0 ? ndotl : 0;
+      /* subtle atmospheric twilight scatter along the terminator band */
+      var twiD = (ndotl + 0.02) / 0.16;
+      var twi = Math.exp(-(twiD * twiD));
+      /* gentle matte spherical limb depth */
+      var limb = 0.86 + 0.14 * Math.sqrt(nz);
+
+      /* dark #0a0d0f (10,13,15) night hemisphere -> #1b2427 (27,36,39) illuminated hemisphere */
+      var r = (10 + (17 + 7 * lit) * day + 2.5 * twi) * limb;
+      var gr = (13 + (23 + 9 * lit) * day + 8.5 * twi) * limb;
+      var b = (15 + (24 + 10 * lit) * day + 9.5 * twi) * limb;
+
+      shadeData[o] = r < 0 ? 0 : (r > 255 ? 255 : r + 0.5) | 0;
+      shadeData[o + 1] = gr < 0 ? 0 : (gr > 255 ? 255 : gr + 0.5) | 0;
+      shadeData[o + 2] = b < 0 ? 0 : (b > 255 ? 255 : b + 0.5) | 0;
+      shadeData[o + 3] = 255;
+    }
+    shadeCtx.putImageData(shadeImg, 0, 0);
+  }
+
   function angDist(a, b) {
     var c = Math.sin(a.lat * D2R) * Math.sin(b.lat * D2R) +
       Math.cos(a.lat * D2R) * Math.cos(b.lat * D2R) * Math.cos((a.lon - b.lon) * D2R);
@@ -162,12 +285,14 @@
 
   /* precompute great-circle samples for all 4 arcs */
   var ARC_STEPS = 80;
-  var arcGeom = arcs.map(function (pr) {
+  var arcGeom = arcs.map(function (pr, idx) {
     var A = nodes[pr[0]];
     var B = nodes[pr[1]];
     var va = vec(A);
     var vb = vec(B);
     var w = Math.acos(clamp(va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2], -1, 1));
+    var spanDeg = w / D2R;
+    var isLongHaul = spanDeg > 40;
     var samples = [];
     for (var s = 0; s <= ARC_STEPS; s++) {
       var t = s / ARC_STEPS;
@@ -183,10 +308,29 @@
       bIdx: pr[1],
       A: A,
       B: B,
-      spanDeg: w / D2R,
+      spanDeg: spanDeg,
+      pulseCount: isLongHaul ? 2 : 1,
+      pulseSpeed: isLongHaul ? 0.092 : 0.145,
+      pulsePhase: idx * 0.23,
+      tailSpan: isLongHaul ? 0.145 : 0.21,
+      rmPos: isLongHaul ? [0.34, 0.78] : [0.60],
       samples: samples
     };
   });
+
+  function sampleArcPt(pts, t) {
+    var f = clamp(t, 0, 1) * ARC_STEPS;
+    var i0 = Math.floor(f);
+    var i1 = Math.min(ARC_STEPS, i0 + 1);
+    var p0 = pts[i0];
+    var p1 = pts[i1];
+    if (!p0 || !p1 || !p0.v || !p1.v) return null;
+    var u = f - i0;
+    return {
+      x: p0.x + (p1.x - p0.x) * u,
+      y: p0.y + (p1.y - p0.y) * u
+    };
+  }
 
   function fmt(x, p, n) {
     return Math.abs(x).toFixed(2) + "° " + (x >= 0 ? p : n);
@@ -402,7 +546,7 @@
     var bestD = 22;
     for (var i = 0; i < screenNodes.length; i++) {
       var sn = screenNodes[i];
-      if (!sn || !sn.vis) continue;
+      if (!sn || !sn.vis || sn.alpha < 0.15) continue;
       var d = Math.hypot(mx - sn.x, my - sn.y);
       if (d <= bestD) {
         bestD = d;
@@ -505,51 +649,32 @@
     var cy = H * 0.54;
     var sphereAlpha = 1 - topoA;
     var rimFade = clamp(1 - (k - 1.4) / 2.2, 0, 1);
+    var regionLift = smoothstep(2.4, 5.2, k);
+    var sun = camSun();
+    var sx = sun[0];
+    var sy = sun[1];
+    var sz = sun[2];
 
-    /* 1. Sphere depth, terminator lighting, crisp Fresnel limb & graticule */
+    /* 1. Sphere depth, world-space 3D night-side terminator, crisp limb & graticule */
     if (sphereAlpha > 0.005) {
       g.save();
       g.globalAlpha = sphereAlpha;
 
-      /* tight outer atmospheric edge strictly hugging radius R */
-      if (rimFade > 0.01) {
-        var atmoPad = Math.min(13, Math.max(6, R * 0.042));
-        var atmo = g.createRadialGradient(cx, cy, Math.max(1, R - 1), cx, cy, R + atmoPad);
-        atmo.addColorStop(0, "rgba(24,157,156," + (0.28 * rimFade).toFixed(3) + ")");
-        atmo.addColorStop(0.28, "rgba(24,157,156," + (0.11 * rimFade).toFixed(3) + ")");
-        atmo.addColorStop(0.65, "rgba(24,157,156," + (0.025 * rimFade).toFixed(3) + ")");
-        atmo.addColorStop(1, "rgba(24,157,156,0)");
-        g.fillStyle = atmo;
-        g.beginPath();
-        g.arc(cx, cy, R + atmoPad, 0, Math.PI * 2);
-        g.fill();
-      }
-
-      /* dark matte planetary sphere with directional terminator lighting */
+      /* dark matte planetary sphere with true 3D world-space terminator (clipped strictly inside R) */
       g.save();
       g.beginPath();
       g.arc(cx, cy, R, 0, Math.PI * 2);
       g.clip();
 
-      var sg = g.createRadialGradient(
-        cx - R * 0.36, cy - R * 0.4, R * 0.06,
-        cx, cy, R * 1.04
-      );
-      sg.addColorStop(0, "#1f2628");
-      sg.addColorStop(0.42, "#15191b");
-      sg.addColorStop(0.78, "#0e1113");
-      sg.addColorStop(1, "#080a0c");
-      g.fillStyle = sg;
+      updateSphereShade(sx, sy, sz);
+      g.fillStyle = "#0a0d0f";
       g.fillRect(0, 0, W, H);
+      g.drawImage(shadeCv, cx - R, cy - R, R * 2, R * 2);
 
-      /* subtle terminator shadow depth on lower-right hemisphere */
-      if (rimFade > 0.01) {
-        var term = g.createLinearGradient(cx - R * 0.85, cy - R * 0.85, cx + R * 0.9, cy + R * 0.9);
-        term.addColorStop(0, "rgba(255,255,255,0)");
-        term.addColorStop(0.58, "rgba(0,0,0,0)");
-        term.addColorStop(1, "rgba(0,0,0," + (0.34 * rimFade).toFixed(3) + ")");
-        g.fillStyle = term;
-        g.fillRect(cx - R, cy - R, R * 2, R * 2);
+      /* subtle regional matte lift when zoomed tightly into Java so regional context stays crisp */
+      if (regionLift > 0.01) {
+        g.fillStyle = "rgba(18,24,27," + (0.42 * regionLift).toFixed(3) + ")";
+        g.fillRect(0, 0, W, H);
       }
 
       /* crisp fine graticule lines fading smoothly with zoom */
@@ -559,8 +684,8 @@
         g.lineWidth = 0.75;
         for (lo = -180; lo < 180; lo += 20) {
           g.strokeStyle = lo === 0
-            ? "rgba(255,255,255," + (0.1 * gratFade).toFixed(3) + ")"
-            : "rgba(255,255,255," + (0.055 * gratFade).toFixed(3) + ")";
+            ? "rgba(255,255,255," + (0.095 * gratFade).toFixed(3) + ")"
+            : "rgba(255,255,255," + (0.048 * gratFade).toFixed(3) + ")";
           g.beginPath();
           on = false;
           for (la = -80; la <= 80; la += 4) {
@@ -577,8 +702,8 @@
         }
         for (la = -60; la <= 60; la += 20) {
           g.strokeStyle = la === 0
-            ? "rgba(255,255,255," + (0.1 * gratFade).toFixed(3) + ")"
-            : "rgba(255,255,255," + (0.055 * gratFade).toFixed(3) + ")";
+            ? "rgba(255,255,255," + (0.095 * gratFade).toFixed(3) + ")"
+            : "rgba(255,255,255," + (0.048 * gratFade).toFixed(3) + ")";
           g.beginPath();
           on = false;
           for (lo = -180; lo <= 180; lo += 4) {
@@ -637,26 +762,41 @@
         }
       }
 
-      /* landmass dot matrix (real geographic coordinates from globe-dots.json) */
+      /* landmass dot matrix modulated subtly by world-space solar illumination (3 lit tiers x 3 angle tiers) */
       var sz = Math.min(1.45 + (k - 1) * 0.12, 2.5);
-      var buckets = [[], [], [], []];
-      function collectDots(list) {
-        for (var i = 0; i < list.length; i++) {
-          var p = proj(list[i][0], list[i][1], R);
-          if (p.c <= 0.01 || p.x < -4 || p.y < -4 || p.x > W + 4 || p.y > H + 4) continue;
-          buckets[Math.min(3, Math.floor(p.c * 4))].push(p);
-        }
+      var dotBuckets = [[], [], [], [], [], [], [], [], []];
+      for (var i = 0; i < dots.length; i++) {
+        var dp = proj(dots[i][0], dots[i][1], R);
+        if (dp.c <= 0.01 || dp.x < -4 || dp.y < -4 || dp.x > W + 4 || dp.y > H + 4) continue;
+        var cTier = Math.min(2, Math.floor(dp.c * 3));
+        var litVal = dots[i][2];
+        var lTier = litVal < 0.34 ? 0 : (litVal < 0.72 ? 1 : 2);
+        dotBuckets[lTier * 3 + cTier].push(dp);
       }
-      collectDots(dots);
-      for (var b = 0; b < 4; b++) {
-        if (!buckets[b].length) continue;
-        g.fillStyle = "rgba(202,213,215," + (0.14 + b * 0.165).toFixed(3) + ")";
-        g.beginPath();
-        for (var j = 0; j < buckets[b].length; j++) {
-          var d = buckets[b][j];
-          g.rect(d.x - sz / 2, d.y - sz / 2, sz, sz);
+
+      var nightBoost = regionLift * 0.35;
+      var tierColors = [
+        [144, 160, 168], /* night hemisphere: gently dimmer, still clearly readable */
+        [176, 192, 198], /* twilight terminator transition */
+        [208, 220, 223]  /* sunlit day hemisphere */
+      ];
+      var tierAlphaBase = [0.13 + nightBoost * 0.12, 0.17, 0.21];
+      var tierAlphaStep = [0.115 + nightBoost * 0.08, 0.155, 0.215];
+
+      for (var lt = 0; lt < 3; lt++) {
+        var col = tierColors[lt];
+        var colPrefix = "rgba(" + col[0] + "," + col[1] + "," + col[2] + ",";
+        for (var ct = 0; ct < 3; ct++) {
+          var bList = dotBuckets[lt * 3 + ct];
+          if (!bList.length) continue;
+          g.fillStyle = colPrefix + (tierAlphaBase[lt] + ct * tierAlphaStep[lt]).toFixed(3) + ")";
+          g.beginPath();
+          for (var j = 0; j < bList.length; j++) {
+            var d = bList[j];
+            g.rect(d.x - sz / 2, d.y - sz / 2, sz, sz);
+          }
+          g.fill();
         }
-        g.fill();
       }
 
       /* smooth high-res Java landmass dots fade-in on regional zoom */
@@ -670,7 +810,7 @@
         }
         for (var jb = 0; jb < 4; jb++) {
           if (!jBuckets[jb].length) continue;
-          g.fillStyle = "rgba(210,222,224," + ((0.16 + jb * 0.17) * javaFade).toFixed(3) + ")";
+          g.fillStyle = "rgba(206,219,222," + ((0.16 + jb * 0.16) * javaFade).toFixed(3) + ")";
           g.beginPath();
           for (var jj = 0; jj < jBuckets[jb].length; jj++) {
             var jd = jBuckets[jb][jj];
@@ -680,25 +820,29 @@
         }
       }
 
-      /* razor-sharp inner Fresnel atmospheric rim along horizon */
+      /* subtle inner Fresnel atmospheric rim strictly inside sphere radius R */
       if (rimFade > 0.01) {
-        var fresnel = g.createRadialGradient(cx, cy, R * 0.85, cx, cy, R);
+        var fresnel = g.createRadialGradient(cx, cy, R * 0.87, cx, cy, R);
         fresnel.addColorStop(0, "rgba(24,157,156,0)");
-        fresnel.addColorStop(0.55, "rgba(24,157,156," + (0.055 * rimFade).toFixed(3) + ")");
-        fresnel.addColorStop(0.88, "rgba(24,157,156," + (0.2 * rimFade).toFixed(3) + ")");
-        fresnel.addColorStop(1, "rgba(182,235,234," + (0.42 * rimFade).toFixed(3) + ")");
+        fresnel.addColorStop(0.58, "rgba(24,157,156," + (0.04 * rimFade).toFixed(3) + ")");
+        fresnel.addColorStop(0.9, "rgba(24,157,156," + (0.14 * rimFade).toFixed(3) + ")");
+        fresnel.addColorStop(1, "rgba(182,235,234," + (0.28 * rimFade).toFixed(3) + ")");
         g.fillStyle = fresnel;
         g.fillRect(cx - R, cy - R, R * 2, R * 2);
       }
 
       g.restore(); /* end sphere clip */
 
-      /* razor-sharp directional-lit limb stroke right on sphere edge */
+      /* razor-sharp solar-oriented limb stroke strictly on sphere edge R */
       if (rimFade > 0.01) {
-        var limbGrad = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-        limbGrad.addColorStop(0, "rgba(205,244,243," + (0.62 * rimFade).toFixed(3) + ")");
-        limbGrad.addColorStop(0.45, "rgba(24,157,156," + (0.46 * rimFade).toFixed(3) + ")");
-        limbGrad.addColorStop(1, "rgba(24,157,156," + (0.14 * rimFade).toFixed(3) + ")");
+        var sunAng = Math.atan2(-sy, sx);
+        var lx = Math.cos(sunAng) * R;
+        var ly = Math.sin(sunAng) * R;
+        var limbGrad = g.createLinearGradient(cx + lx, cy + ly, cx - lx, cy - ly);
+        limbGrad.addColorStop(0, "rgba(205,244,243," + (0.58 * rimFade).toFixed(3) + ")");
+        limbGrad.addColorStop(0.42, "rgba(24,157,156," + (0.38 * rimFade).toFixed(3) + ")");
+        limbGrad.addColorStop(0.72, "rgba(58,72,78," + (0.26 * rimFade).toFixed(3) + ")");
+        limbGrad.addColorStop(1, "rgba(38,46,52," + (0.18 * rimFade).toFixed(3) + ")");
         g.strokeStyle = limbGrad;
         g.lineWidth = 1.1;
         g.beginPath();
@@ -709,7 +853,7 @@
       g.restore();
     }
 
-    /* 2. Great-circle flight arcs + telemetry pulses */
+    /* 2. Great-circle flight arcs + smooth multi-segment travelling signal pulses */
     g.globalAlpha = 1;
     var R2 = R * R;
 
@@ -789,8 +933,8 @@
       /* tight luminous under-stroke */
       g.save();
       g.strokeStyle = gr;
-      g.globalAlpha = arcHighlighted ? 0.28 : 0.16;
-      g.lineWidth = arcHighlighted ? 5.2 : 4.2;
+      g.globalAlpha = arcHighlighted ? 0.28 : 0.15;
+      g.lineWidth = arcHighlighted ? 5.0 : 4.0;
       g.lineCap = "round";
       traceArc();
       g.stroke();
@@ -803,54 +947,102 @@
       traceArc();
       g.stroke();
 
-      /* sleek moving telemetry pulse + tapered heading trail */
-      var tt = RM ? 0.62 : (time * 0.1 + ai * 0.27) % 1;
-      var headIdx = Math.round(tt * ARC_STEPS);
-      var tailLen = 9;
-      for (var ts2 = tailLen; ts2 >= 1; ts2--) {
-        var i0 = headIdx - ts2;
-        var i1 = headIdx - ts2 + 1;
-        if (i0 < 0 || i1 > ARC_STEPS) continue;
-        var p0 = pts[i0];
-        var p1 = pts[i1];
-        if (!p0.v || !p1.v) continue;
-        var frac = 1 - ts2 / (tailLen + 1);
-        g.strokeStyle = "rgba(255,255,255," + (frac * frac * 0.85).toFixed(3) + ")";
-        g.lineWidth = 1.2 + frac * 1.3;
-        g.beginPath();
-        g.moveTo(p0.x, p0.y);
-        g.lineTo(p1.x, p1.y);
-        g.stroke();
-      }
+      /* soft-tapered signal pulses gliding smoothly along the arc path */
+      var colA = ag.A.rgbArr;
+      var colB = ag.B.rgbArr;
+      var tailSegs = 14;
+      for (var pi2 = 0; pi2 < ag.pulseCount; pi2++) {
+        var headT = RM
+          ? ag.rmPos[pi2]
+          : (time * ag.pulseSpeed + ag.pulsePhase + pi2 / ag.pulseCount) % 1;
+        var edgeFade = RM
+          ? 1
+          : smoothstep(0.0, 0.06, headT) * (1 - smoothstep(0.94, 1.0, headT));
+        if (edgeFade <= 0.01) continue;
 
-      var pl = pts[headIdx];
-      if (pl && pl.v) {
-        g.fillStyle = "rgba(255,255,255,0.22)";
-        g.beginPath();
-        g.arc(pl.x, pl.y, 5.5, 0, Math.PI * 2);
-        g.fill();
-        g.fillStyle = "#FFFFFF";
-        g.beginPath();
-        g.arc(pl.x, pl.y, 2.2, 0, Math.PI * 2);
-        g.fill();
+        /* smooth multi-segment tapered tail: transparent -> local arc color -> #FFFFFF head */
+        g.lineCap = "round";
+        for (var seg = tailSegs; seg >= 1; seg--) {
+          var t0 = headT - (seg / tailSegs) * ag.tailSpan;
+          var t1 = headT - ((seg - 1) / tailSegs) * ag.tailSpan;
+          if (t1 <= 0 || t0 >= 1) continue;
+          var ct0 = clamp(t0, 0, 1);
+          var ct1 = clamp(t1, 0, 1);
+          if (ct1 - ct0 < 0.0005) continue;
+
+          var sp0 = sampleArcPt(pts, ct0);
+          var sp1 = sampleArcPt(pts, ct1);
+          if (!sp0 || !sp1) continue;
+
+          var frac = 1 - (seg - 0.5) / tailSegs; /* 0 at tail tip -> 1 at head */
+          var midT = (ct0 + ct1) * 0.5;
+          var lr = colA[0] + (colB[0] - colA[0]) * midT;
+          var lg = colA[1] + (colB[1] - colA[1]) * midT;
+          var lb = colA[2] + (colB[2] - colA[2]) * midT;
+
+          /* blend smoothly from local arc color into crisp #FFFFFF near head */
+          var whiteMix = frac * frac * frac;
+          var sr = Math.round(lr + (255 - lr) * whiteMix);
+          var sg2 = Math.round(lg + (255 - lg) * whiteMix);
+          var sb = Math.round(lb + (255 - lb) * whiteMix);
+
+          var alpha = Math.pow(frac, 1.8) * 0.92 * edgeFade;
+          var width = 0.65 + frac * (arcHighlighted ? 2.3 : 1.9);
+
+          /* subtle tight optical sheen along the leading half of the pulse */
+          if (frac > 0.35) {
+            g.strokeStyle = "rgba(" + Math.round(lr) + "," + Math.round(lg) + "," + Math.round(lb) + "," + (alpha * 0.32).toFixed(3) + ")";
+            g.lineWidth = width + 2.4;
+            g.beginPath();
+            g.moveTo(sp0.x, sp0.y);
+            g.lineTo(sp1.x, sp1.y);
+            g.stroke();
+          }
+
+          g.strokeStyle = "rgba(" + sr + "," + sg2 + "," + sb + "," + alpha.toFixed(3) + ")";
+          g.lineWidth = width;
+          g.beginPath();
+          g.moveTo(sp0.x, sp0.y);
+          g.lineTo(sp1.x, sp1.y);
+          g.stroke();
+        }
+
+        /* crisp pulse head pinpoint */
+        var phPt = sampleArcPt(pts, headT);
+        if (phPt) {
+          var hr = Math.round(colA[0] + (colB[0] - colA[0]) * headT);
+          var hg = Math.round(colA[1] + (colB[1] - colA[1]) * headT);
+          var hb = Math.round(colA[2] + (colB[2] - colA[2]) * headT);
+
+          g.fillStyle = "rgba(" + hr + "," + hg + "," + hb + "," + (0.38 * edgeFade).toFixed(3) + ")";
+          g.beginPath();
+          g.arc(phPt.x, phPt.y, arcHighlighted ? 5.2 : 4.4, 0, Math.PI * 2);
+          g.fill();
+
+          g.fillStyle = "rgba(255,255,255," + (0.98 * edgeFade).toFixed(3) + ")";
+          g.beginPath();
+          g.arc(phPt.x, phPt.y, arcHighlighted ? 2.5 : 2.1, 0, Math.PI * 2);
+          g.fill();
+        }
       }
     }
 
-    /* 3. Project nodes & update hover state dynamically */
+    /* 3. Project nodes with smooth horizon feathering & dynamic hover sync */
     screenNodes = [];
     var visNodeIndices = [];
     for (var ni = 0; ni < nodes.length; ni++) {
       var n = nodes[ni];
       var np = proj(n.lon, n.lat, R);
-      var isVis = np.c > 0.02 && np.x > -24 && np.x < W + 24 && np.y > -24 && np.y < H + 24;
-      screenNodes[ni] = { x: np.x, y: np.y, c: np.c, vis: isVis };
+      var hAlpha = smoothstep(0.02, 0.30, np.c);
+      var isVis = hAlpha > 0.005 && np.x > -24 && np.x < W + 24 && np.y > -24 && np.y < H + 24;
+      screenNodes[ni] = { x: np.x, y: np.y, c: np.c, alpha: hAlpha, vis: isVis };
       if (isVis) visNodeIndices.push(ni);
     }
 
-    /* keep tooltip synced or hide if hovered node rotated behind horizon / moved away */
+    /* keep tooltip synced or smoothly dismiss if hovered node's horizon alpha drops below 0.15 */
     if (hoveredIdx !== -1) {
       var hsn = screenNodes[hoveredIdx];
-      var stillValid = hsn && hsn.vis &&
+      var stillValid = hsn && hsn.vis && hsn.alpha >= 0.15 &&
         (!pointerPos || Math.hypot(pointerPos.x - hsn.x, pointerPos.y - hsn.y) <= 30);
       if (stillValid) {
         positionTip(hoveredIdx, hsn.x, hsn.y);
@@ -861,30 +1053,45 @@
       }
     }
 
-    /* 4. Draw 5 city beacons with subtle localized city-light glow */
+    /* 4. Draw 5 city beacons with horizon feathering & night-side city-light luminance boost */
     for (var vi = 0; vi < visNodeIndices.length; vi++) {
       var idx = visNodeIndices[vi];
       var nd = nodes[idx];
       var sp = screenNodes[idx];
       var isHov = idx === hoveredIdx;
+      var nightBoostCity = nd.night * (1 - regionLift * 0.6);
 
-      /* subtle localized city-light surface glow */
-      var glowR = isHov ? 22 : 15;
+      g.save();
+      g.globalAlpha = sp.alpha;
+
+      /* crisp tight localized city-light radiance (enhanced subtly on the dark night hemisphere) */
+      var glowR = (isHov ? 20 : 12) + nightBoostCity * 6;
+      var innerA = (isHov ? 0.42 : 0.24) + nightBoostCity * 0.24;
+      var midA = (isHov ? 0.13 : 0.07) + nightBoostCity * 0.10;
       var glow = g.createRadialGradient(sp.x, sp.y, 1, sp.x, sp.y, glowR);
-      glow.addColorStop(0, "rgba(" + nd.rgb + "," + (isHov ? "0.42" : "0.28") + ")");
-      glow.addColorStop(0.38, "rgba(" + nd.rgb + "," + (isHov ? "0.14" : "0.08") + ")");
+      glow.addColorStop(0, "rgba(" + nd.rgb + "," + Math.min(0.68, innerA).toFixed(3) + ")");
+      glow.addColorStop(0.42, "rgba(" + nd.rgb + "," + Math.min(0.28, midA).toFixed(3) + ")");
       glow.addColorStop(1, "rgba(" + nd.rgb + ",0)");
       g.fillStyle = glow;
       g.beginPath();
       g.arc(sp.x, sp.y, glowR, 0, Math.PI * 2);
       g.fill();
 
+      /* extra subtle warm-white city-light core collar when on the night hemisphere */
+      if (nightBoostCity > 0.12) {
+        g.strokeStyle = "rgba(255,244,232," + (0.28 * nightBoostCity).toFixed(3) + ")";
+        g.lineWidth = 0.9;
+        g.beginPath();
+        g.arc(sp.x, sp.y, isHov ? 7.2 : 6.0, 0, Math.PI * 2);
+        g.stroke();
+      }
+
       /* refined expanding pulse ring (static in reduced motion) */
       var ph = RM ? 0.38 : (time * 0.52 + idx * 0.21) % 1;
       var easeOutPh = 1 - (1 - ph) * (1 - ph);
       var pulseR = 4.5 + easeOutPh * 13;
-      var pulseA = RM ? 0.38 : (1 - ph) * (1 - ph) * 0.72;
-      g.strokeStyle = "rgba(" + nd.rgb + "," + pulseA.toFixed(3) + ")";
+      var pulseA = (RM ? 0.38 : (1 - ph) * (1 - ph) * 0.72) * (1 + nightBoostCity * 0.22);
+      g.strokeStyle = "rgba(" + nd.rgb + "," + Math.min(0.9, pulseA).toFixed(3) + ")";
       g.lineWidth = 1.1;
       g.beginPath();
       g.arc(sp.x, sp.y, pulseR, 0, Math.PI * 2);
@@ -924,17 +1131,21 @@
 
       g.fillStyle = nd.c;
       g.beginPath();
-      g.arc(sp.x, sp.y, isHov ? 4.3 : 3.5, 0, Math.PI * 2);
+      g.arc(sp.x, sp.y, isHov ? 4.3 : (3.5 + nightBoostCity * 0.35), 0, Math.PI * 2);
       g.fill();
 
       g.fillStyle = "#FFFFFF";
       g.beginPath();
-      g.arc(sp.x, sp.y, isHov ? 1.8 : 1.3, 0, Math.PI * 2);
+      g.arc(sp.x, sp.y, isHov ? 1.8 : (1.3 + nightBoostCity * 0.45), 0, Math.PI * 2);
       g.fill();
+
+      g.restore();
     }
 
-    /* 5. 2D screen-space label collision avoidance */
-    var sortedVis = visNodeIndices.slice().sort(function (a, b) {
+    /* 5. 2D screen-space label collision avoidance with smooth horizon fade */
+    var sortedVis = visNodeIndices.filter(function (i) {
+      return screenNodes[i].alpha > 0.02;
+    }).sort(function (a, b) {
       if (a === hoveredIdx) return -1;
       if (b === hoveredIdx) return 1;
       return screenNodes[b].c - screenNodes[a].c;
@@ -949,6 +1160,7 @@
     for (var di = 0; di < visNodeIndices.length; di++) {
       var dIdx = visNodeIndices[di];
       var ds = screenNodes[dIdx];
+      if (ds.alpha <= 0.05) continue;
       dotObstacles.push({ idx: dIdx, x: ds.x - 8, y: ds.y - 8, w: 16, h: 16 });
     }
 
@@ -979,6 +1191,7 @@
         var oIdx = visNodeIndices[oi];
         if (oIdx === lIdx) continue;
         var op = screenNodes[oIdx];
+        if (op.alpha <= 0.05) continue;
         var dNear = Math.hypot(lp.x - op.x, lp.y - op.y);
         if (dNear < 110 && dNear > 0.01) {
           repX += (lp.x - op.x) / dNear;
@@ -1049,6 +1262,9 @@
       var tx = lp.x + bestSlot.dx;
       var ty = lp.y + bestSlot.dy;
 
+      g.save();
+      g.globalAlpha = lp.alpha;
+
       /* hairline leader line when label is offset diagonally/farther from node */
       if (bestSlot.leader) {
         var anchorX = bestSlot.align === "left"
@@ -1080,7 +1296,7 @@
       g.textAlign = bestSlot.align;
       g.textBaseline = "alphabetic";
       g.lineJoin = "round";
-      g.strokeStyle = "rgba(20,20,20,0.82)";
+      g.strokeStyle = "rgba(20,20,20," + (0.82 * lp.alpha).toFixed(3) + ")";
       g.lineWidth = 3;
 
       g.font = "500 11px 'Atkinson Hyperlegible Mono', monospace";
@@ -1092,6 +1308,8 @@
       g.strokeText(ln.s, tx, ty + 10);
       g.fillStyle = "#B4B4B4";
       g.fillText(ln.s, tx, ty + 10);
+
+      g.restore();
     }
   }
 
@@ -1183,7 +1401,7 @@
   fetch("assets/globe-dots.json")
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      dots = d.d || [];
+      dots = prepDots(d.d || []);
       java = d.j || [];
       if (RM) renderStatic();
     })

@@ -1,48 +1,661 @@
 /* Knowledge metro: lines are kinds of knowledge, stations are stops on the CV. */
-.subway{display:none;position:relative}
-.thread.subway-on .subway{display:block;height:520vh}
-.thread.subway-on .dots-wrap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.thread.subway-on .thread-head{display:none}
-.thread.subway-on{padding-top:0}
+.subway {
+  display: none;
+  position: relative;
+}
 
-.sw-stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--ground);display:flex;flex-direction:column;padding:88px var(--edge) 32px;box-sizing:border-box;gap:20px}
-.sw-top{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;flex:0 0 auto}
-.sw-map{flex:1 1 auto;min-height:0;width:100%;display:block}
-.sw-line{fill:none;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
-.sw-trace{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.sw-st circle,.sw-st rect{fill:var(--ground);stroke:#fff;stroke-width:7;transition:fill .4s cubic-bezier(.16,1,.3,1)}
-.sw-st.planned circle{stroke-dasharray:10 8}
-.sw-st .nm{font-family:var(--sans);font-weight:700;font-size:34px;fill:#fff}
-.sw-st .yr{font-family:var(--sans);font-size:24px;fill:var(--subtle)}
-.sw-st text{opacity:.45;transition:opacity .4s}
-.sw-st.lit text{opacity:1}
-.sw-st.lit circle,.sw-st.lit rect{fill:#fff}
-.sw-st.planned.lit circle{fill:var(--ground)}
-.sw-st.here circle,.sw-st.here rect{stroke:var(--teal)}
-.sw-train rect.car{fill:#fff}
-.sw-train rect.win{fill:#141414}
+.thread.subway-on .subway {
+  display: block;
+  height: 520vh;
+}
 
-.sw-head{flex:1 1 520px;max-width:640px;display:flex;flex-direction:column;gap:18px}
-.sw-head h2{margin:0}
-.sw-head p{margin:0;font-size:17px;line-height:1.55;color:var(--muted)}
-.sw-head h2{font-size:clamp(30px,3.2vw,46px);line-height:1.05}
-.sw-legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--muted)}
-.sw-legend li{display:flex;align-items:center;gap:10px}
-.sw-legend i{width:28px;height:6px;border-radius:3px;background:var(--c);display:block}
+.thread.subway-on .dots-wrap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
-.sw-card{flex:0 0 min(420px,38vw);align-self:flex-start;background:rgba(20,20,20,.92);border:1px solid var(--line);padding:22px 24px;display:flex;flex-direction:column;gap:8px}
-.sw-card .meta{font-size:14px;color:var(--subtle)}
-.sw-card h3{margin:0;font-size:24px;line-height:1.2}
-.sw-card p{margin:0;font-size:16px;line-height:1.55;color:var(--muted)}
-.sw-card .lines{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.sw-card .lines span{font-size:12px;padding:3px 8px;border:1px solid var(--c);color:var(--ink)}
-.sw-card a{font-size:15px;font-weight:700}
-.sw-card.swap{animation:swCard .45s cubic-bezier(.16,1,.3,1)}
-@keyframes swCard{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.thread.subway-on .dots-wrap:focus-within {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+  white-space: normal;
+  z-index: 60;
+}
 
-/* Reduced motion: no pinning, no train; the whole map shows, with the list below it. */
-.thread.subway-static .subway{display:block;height:auto}
-.thread.subway-static .sw-stage{position:relative;height:auto}
-.thread.subway-static .sw-map{aspect-ratio:2048/1280;height:auto}
-.thread.subway-static .sw-train,.thread.subway-static .sw-card{display:none}
-.thread.subway-static .sw-top{display:none}
+.thread.subway-on .dots-wrap:focus-within .rail-bg,
+.thread.subway-on .dots-wrap:focus-within .rail-fill,
+.thread.subway-on .dots-wrap:focus-within .rail-head,
+.thread.subway-on .dots-wrap:focus-within .dot:not(:focus-within),
+.thread.subway-on .dots-wrap:focus-within .dot .when,
+.thread.subway-on .dots-wrap:focus-within .dot .pin,
+.thread.subway-on .dots-wrap:focus-within .dot h3,
+.thread.subway-on .dots-wrap:focus-within .dot p {
+  display: none;
+}
+
+.thread.subway-on .dots-wrap:focus-within .dot .body {
+  padding: 0;
+  transform: none;
+}
+
+.thread.subway-on .dots-wrap .dot .body a:focus,
+.thread.subway-on .dots-wrap .dot .body a:focus-visible {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  background: #FFFFFF;
+  color: #141414;
+  border: 1px solid #141414;
+  border-radius: 0;
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+  transition: none;
+}
+
+.thread.subway-on .thread-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.thread.subway-on {
+  padding-top: 0;
+}
+
+.sw-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--ground);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 4.2vh, 52px) var(--edge) 24px;
+  box-sizing: border-box;
+  gap: 16px;
+}
+
+.sw-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: clamp(24px, 3vw, 48px);
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.sw-map {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: block;
+}
+
+/* 5 knowledge lines: dim topology base + progressive energized overlay */
+.sw-line {
+  fill: none;
+  stroke-width: 13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.thread.subway-on .sw-line-base {
+  opacity: 0.34;
+  transition: opacity 0.45s ease;
+}
+
+.sw-line-live {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    stroke-dashoffset 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease,
+    stroke-width 0.24s ease;
+}
+
+.sw-line-live.is-powered {
+  opacity: 1;
+}
+
+.sw-line-live.sw-line-surge {
+  animation: swLineSurge 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes swLineSurge {
+  0% {
+    stroke-width: 13;
+    opacity: 1;
+  }
+  34% {
+    stroke-width: 16.5;
+    opacity: 1;
+  }
+  100% {
+    stroke-width: 13;
+    opacity: 1;
+  }
+}
+
+/* Route trace & interchange transfer sweep */
+.sw-trace {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.92;
+}
+
+.sw-transfer {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sw-transfer.is-sweeping {
+  opacity: 0.96;
+  transition:
+    stroke-dashoffset 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+.sw-transfer.is-fading {
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.sw-transfer-head {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Stations & arrival ring pulse */
+.sw-st circle,
+.sw-st rect {
+  fill: var(--ground);
+  stroke: #FFFFFF;
+  stroke-width: 7;
+  transition:
+    fill 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    stroke 0.25s ease;
+}
+
+.sw-st .nm {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 34px;
+  fill: #FFFFFF;
+  transition: opacity 0.35s ease, fill 0.35s ease;
+}
+
+.sw-st .yr {
+  font-family: var(--sans);
+  font-size: 24px;
+  fill: var(--subtle);
+  transition: opacity 0.35s ease, fill 0.35s ease;
+}
+
+.sw-st:not(.lit) .nm {
+  opacity: 0.72;
+}
+
+.sw-st:not(.lit) .yr {
+  fill: #9A9A9A;
+  opacity: 1;
+}
+
+.sw-st.lit .nm,
+.sw-st.lit .yr {
+  opacity: 1;
+}
+
+.sw-st.lit circle,
+.sw-st.lit rect {
+  fill: #FFFFFF;
+}
+
+.sw-st.here circle,
+.sw-st.here rect {
+  stroke: var(--teal);
+}
+
+.sw-pulse {
+  fill: none;
+  stroke-width: 7;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  animation: swStationPulse 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes swStationPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.92;
+    stroke-width: 7;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+    stroke-width: 1.5;
+  }
+}
+
+/* Under-construction terminus (Next) */
+.sw-st.planned circle {
+  stroke-dasharray: 10 8;
+  fill: var(--ground);
+  animation:
+    swPlannedDash 2.4s linear infinite,
+    swPlannedBreath 2.8s ease-in-out infinite;
+}
+
+.sw-st.planned.lit circle {
+  fill: var(--ground);
+}
+
+.sw-st.planned .sw-planned-outer {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 3;
+  stroke-dasharray: 6 10;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, stroke 0.3s ease;
+  animation: swPlannedOuter 4.2s linear infinite;
+}
+
+.sw-st.planned.lit .sw-planned-outer {
+  opacity: 0.65;
+}
+
+.sw-st.planned.here .sw-planned-outer {
+  opacity: 0.92;
+  stroke: var(--teal);
+}
+
+@keyframes swPlannedDash {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+@keyframes swPlannedBreath {
+  0%, 100% {
+    stroke-opacity: 0.64;
+  }
+  50% {
+    stroke-opacity: 1;
+  }
+}
+
+@keyframes swPlannedOuter {
+  to {
+    stroke-dashoffset: 16;
+  }
+}
+
+/* Articulated 3-car train, couplers, headlight beam & doors */
+.sw-train .sw-coupler {
+  stroke: #767676;
+  stroke-width: 10;
+  stroke-linecap: butt;
+}
+
+.sw-train rect.car {
+  fill: #FFFFFF;
+}
+
+.sw-train rect.win {
+  fill: #141414;
+  transition: fill 120ms ease;
+}
+
+.sw-train .sw-lamp {
+  fill: #FFFFFF;
+}
+
+.sw-train .sw-headlight {
+  opacity: 0.48;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+.sw-train.is-moving .sw-headlight {
+  opacity: 1;
+}
+
+.sw-train.doors-open rect.win {
+  animation: swDoorCadence 720ms ease both;
+}
+
+@keyframes swDoorCadence {
+  0%, 6% {
+    fill: #141414;
+  }
+  11%, 19% {
+    fill: #E0374A;
+  }
+  24%, 29% {
+    fill: #141414;
+  }
+  34%, 72% {
+    fill: #189D9C;
+  }
+  77%, 85% {
+    fill: #E0374A;
+  }
+  92%, 100% {
+    fill: #141414;
+  }
+}
+
+/* Header & legend */
+.sw-head {
+  flex: 1 1 520px;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sw-head h2 {
+  margin: 0;
+  font-size: clamp(30px, 3.2vw, 46px);
+  line-height: 1.05;
+}
+
+.sw-head p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.sw-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.sw-legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #9A9A9A;
+  transition: color 0.25s ease;
+}
+
+.sw-legend li.is-powered {
+  color: var(--muted);
+}
+
+.sw-legend li.is-serving {
+  color: var(--ink);
+}
+
+.sw-legend i {
+  width: 28px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c);
+  opacity: 0.88;
+  display: block;
+  transform-origin: center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.sw-legend li.is-powered i,
+.sw-legend li.is-serving i {
+  opacity: 1;
+}
+
+.sw-legend li.is-serving i {
+  transform: scaleY(1.35);
+}
+
+.sw-legend li.is-surging i {
+  animation: swLegendSurge 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes swLegendSurge {
+  0% {
+    transform: scaleX(1) scaleY(1.35);
+  }
+  35% {
+    transform: scaleX(1.16) scaleY(1.75);
+  }
+  100% {
+    transform: scaleX(1) scaleY(1.35);
+  }
+}
+
+/* Station card: flat #141414 ground, square corners, 120ms inner crossfade */
+.sw-card {
+  flex: 0 0 min(420px, 38vw);
+  align-self: flex-start;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 18px 20px;
+  min-height: 152px;
+}
+
+.sw-card-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  opacity: 1;
+  transition: opacity 60ms ease;
+}
+
+.sw-card-inner.is-fading {
+  opacity: 0;
+}
+
+.sw-card-body {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sw-card .meta {
+  font-size: 14px;
+  color: var(--subtle);
+}
+
+.sw-card h3 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.sw-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
+.sw-card .lines {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  padding: 0;
+}
+
+.sw-card .lines span {
+  font-size: 12px;
+  padding: 3px 8px;
+  border: 1px solid var(--c);
+  border-radius: 0;
+  color: var(--ink);
+}
+
+.sw-card a {
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 0;
+  align-self: flex-start;
+}
+
+/* Station poster thumbnail (16:10, 480x300 aspect, square corners) */
+.sw-card-media {
+  flex: 0 0 168px;
+  width: 168px;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  display: block;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--raised);
+}
+
+.sw-card:has(.sw-card-media) {
+  flex: 0 0 min(560px, 46vw);
+}
+
+@media (max-width: 1160px) {
+  .sw-card-media {
+    display: none;
+  }
+
+  .sw-card:has(.sw-card-media) {
+    flex: 0 0 min(380px, 44vw);
+  }
+}
+
+/* Pause all animations cleanly when off-screen or document hidden */
+.subway.is-paused *,
+.subway.is-paused *::before,
+.subway.is-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* Reduced motion: no pinning, no train; all 5 lines + legend visible, list below */
+.thread.subway-static .subway {
+  display: block;
+  height: auto;
+}
+
+.thread.subway-static .sw-stage {
+  position: relative;
+  height: auto;
+  padding-top: 0;
+  padding-bottom: 24px;
+}
+
+.thread.subway-static .sw-map {
+  aspect-ratio: 2048 / 1280;
+  height: auto;
+}
+
+.thread.subway-static .sw-train,
+.thread.subway-static .sw-card,
+.thread.subway-static .sw-head h2,
+.thread.subway-static .sw-transfer,
+.thread.subway-static .sw-transfer-head,
+.thread.subway-static .sw-pulses {
+  display: none;
+}
+
+.thread.subway-static .sw-top {
+  display: flex;
+}
+
+.thread.subway-static .sw-head {
+  max-width: none;
+  gap: 0;
+}
+
+.thread.subway-static .sw-legend li {
+  color: var(--ink);
+}
+
+.thread.subway-static .sw-legend i {
+  opacity: 1;
+}
+
+.thread.subway-static .sw-line-base {
+  opacity: 1;
+}
+
+.thread.subway-static .sw-line-live {
+  display: none;
+}
+
+.thread.subway-static .sw-st.planned circle,
+.thread.subway-static .sw-st.planned .sw-planned-outer {
+  animation: none !important;
+  stroke-opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-line-base,
+  .sw-line-live,
+  .sw-st circle,
+  .sw-st rect,
+  .sw-st text,
+  .sw-st.planned circle,
+  .sw-st.planned .sw-planned-outer,
+  .sw-card-inner,
+  .sw-legend li,
+  .sw-legend i,
+  .sw-train .sw-headlight,
+  .sw-train rect.win {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .sw-line-base {
+    opacity: 1 !important;
+  }
+
+  .sw-line-live,
+  .sw-transfer,
+  .sw-transfer-head,
+  .sw-pulses {
+    display: none !important;
+  }
+}
