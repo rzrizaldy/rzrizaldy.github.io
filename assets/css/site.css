@@ -383,9 +383,9 @@ footer a {
   }
 }
 
-/* ITB keeps its original round seal in colour, with its name beside it */
+/* ITB keeps its round seal, in greyscale to sit with the other logos */
 .mq-group .mq-itb{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:14px;font-weight:700;opacity:.9}
-.mq-group .mq-itb img{filter:none;opacity:1}
+.mq-group .mq-itb img{filter:grayscale(1) contrast(1.15);opacity:.9}
 
 /* Closing section: an isometric city block with an elevated line and a station */
 .hire{align-items:center}

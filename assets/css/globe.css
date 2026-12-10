@@ -209,3 +209,8 @@
     transition: none;
   }
 }
+
+/* HUD as a platform sign, matching the Knowledge Metro's Now Arriving panel */
+.hud{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0;background:#141414;border-top:3px solid #FFFFFF;padding:10px 14px;gap:4px}
+.hud .v{font-size:15px;font-weight:700;color:#FFFFFF}
+.hud .c{font-family:var(--mono);font-size:10px;letter-spacing:.08em}

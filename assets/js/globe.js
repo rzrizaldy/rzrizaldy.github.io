@@ -85,11 +85,11 @@
   ];
 
   var nodes = [
-    { n: "BANDUNG", s: "ITB · 2014", lat: -6.91, lon: 107.61, c: "#E0374A" },
-    { n: "JAKARTA", s: "LAZADA · TELKOMSEL", lat: -6.21, lon: 106.85, c: "#E0374A" },
-    { n: "SINGAPORE", s: "SINGTEL · ECOFLOW", lat: 1.35, lon: 103.82, c: "#E0374A" },
-    { n: "PITTSBURGH", s: "CMU · URA", lat: 40.44, lon: -80.0, c: "#189D9C" },
-    { n: "SEOUL", s: "WORLD BANK · WINNER", lat: 37.57, lon: 126.98, c: "#FFFFFF" }
+    { n: "Bandung", s: "ITB · 2014", lat: -6.91, lon: 107.61, c: "#0039A6", b: ["E"] },
+    { n: "Jakarta", s: "Lazada · Telkomsel", lat: -6.21, lon: 106.85, c: "#FF6319", b: ["C", "E", "G", "A"] },
+    { n: "Singapore", s: "Singtel · EcoFlow", lat: 1.35, lon: 103.82, c: "#FF6319", b: ["C", "G"] },
+    { n: "Pittsburgh", s: "CMU · URA", lat: 40.44, lon: -80.0, c: "#00933C", b: ["G", "A", "P"] },
+    { n: "Seoul", s: "World Bank · Winner", lat: 37.57, lon: 126.98, c: "#EE352E", b: ["C", "A", "P"] }
   ];
   nodes.forEach(function (n) {
     n.rgbArr = hexToRgbArr(n.c);
@@ -97,12 +97,16 @@
   });
 
   var arcs = [[0, 1], [1, 2], [1, 3], [3, 4]];
+  var BULLET = { G: "#00933C", C: "#FF6319", E: "#0039A6", A: "#B933AD", P: "#EE352E" };
+  var LABEL_FONT = "700 12px 'Helvetica Neue', Helvetica, Arial, sans-serif";
+  var SUB_FONT = "400 10px 'Helvetica Neue', Helvetica, Arial, sans-serif";
+  var resumeAt = 0;
 
   var views = {
-    pgh: { lat: 40.44, lon: -80.0, k: 16, hud: "PITTSBURGH" },
-    route: { lat: 62, lon: -170, k: 1, hud: "JAKARTA → PITTSBURGH" },
-    java: { lat: -6.6, lon: 107.2, k: 9, hud: "BANDUNG · JAKARTA" },
-    globe: { lat: 18, lon: 40, k: 0.95, hud: "EVERY DOT" }
+    pgh: { lat: 40.44, lon: -80.0, k: 16, hud: "Pittsburgh" },
+    route: { lat: 62, lon: -170, k: 1, hud: "Jakarta → Pittsburgh" },
+    java: { lat: -6.6, lon: 107.2, k: 9, hud: "Bandung · Jakarta" },
+    globe: { lat: 18, lon: 40, k: 0.95, hud: "Every Stop" }
   };
 
   var tour = ["pgh", "route", "java", "globe"];
@@ -564,7 +568,7 @@
     box.classList.add("is-dragging");
     view = "free";
     buttons.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
-    hud.textContent = "FREE LOOK · DRAG TO ROTATE";
+    hud.textContent = "Free Look";
     box.setPointerCapture(e.pointerId);
   });
 
@@ -606,6 +610,7 @@
 
   ["pointerup", "pointercancel"].forEach(function (t) {
     box.addEventListener(t, function () {
+      if (drag && !RM) resumeAt = performance.now() + 4000;
       drag = null;
       box.classList.remove("is-dragging");
     });
@@ -1123,20 +1128,13 @@
       }
 
       /* high-contrast dark ring + core dot + pinpoint highlight */
-      g.fillStyle = "#141414";
-      g.beginPath();
-      g.arc(sp.x, sp.y, isHov ? 5.6 : 4.7, 0, Math.PI * 2);
-      g.fill();
-
-      g.fillStyle = nd.c;
-      g.beginPath();
-      g.arc(sp.x, sp.y, isHov ? 4.3 : (3.5 + nightBoostCity * 0.35), 0, Math.PI * 2);
-      g.fill();
-
       g.fillStyle = "#FFFFFF";
+      g.strokeStyle = "#141414";
+      g.lineWidth = 2;
       g.beginPath();
-      g.arc(sp.x, sp.y, isHov ? 1.8 : (1.3 + nightBoostCity * 0.45), 0, Math.PI * 2);
+      g.arc(sp.x, sp.y, isHov ? 6.4 : 5.4, 0, Math.PI * 2);
       g.fill();
+      g.stroke();
 
       g.restore();
     }
@@ -1175,9 +1173,9 @@
       var lp = screenNodes[lIdx];
 
       /* measure actual text dimensions */
-      g.font = "500 11px 'Atkinson Hyperlegible Mono', monospace";
-      var wTitle = g.measureText(ln.n).width;
-      g.font = "400 10px 'Atkinson Hyperlegible Mono', monospace";
+      g.font = LABEL_FONT;
+      var wTitle = g.measureText(ln.n).width + 6 + (ln.b ? ln.b.length * 15 : 0);
+      g.font = SUB_FONT;
       var wSub = g.measureText(ln.s).width;
       var boxW = Math.ceil(Math.max(wTitle, wSub)) + 10;
       var boxH = 34;
@@ -1298,12 +1296,31 @@
       g.strokeStyle = "rgba(20,20,20," + (0.82 * lp.alpha).toFixed(3) + ")";
       g.lineWidth = 3;
 
-      g.font = "500 11px 'Atkinson Hyperlegible Mono', monospace";
+      g.font = LABEL_FONT;
       g.strokeText(ln.n, tx, ty - 4);
       g.fillStyle = "#FFFFFF";
       g.fillText(ln.n, tx, ty - 4);
 
-      g.font = "400 10px 'Atkinson Hyperlegible Mono', monospace";
+      /* knowledge-line bullets beside the name, as on the metro map */
+      if (ln.b && ln.b.length) {
+        var nameW = g.measureText(ln.n).width;
+        var rowW = ln.b.length * 15;
+        var bx = bestSlot.align === "right" ? tx - nameW - 6 - rowW : (bestSlot.align === "center" ? tx + nameW / 2 + 6 : tx + nameW + 6);
+        g.textAlign = "center";
+        g.font = "700 8px 'Helvetica Neue', Helvetica, Arial, sans-serif";
+        for (var bi = 0; bi < ln.b.length; bi++) {
+          var bcx = bx + 7 + bi * 15, bcy = ty - 8;
+          g.fillStyle = BULLET[ln.b[bi]];
+          g.beginPath();
+          g.arc(bcx, bcy, 6.5, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = "#FFFFFF";
+          g.fillText(ln.b[bi], bcx, bcy + 3);
+        }
+        g.textAlign = bestSlot.align;
+      }
+
+      g.font = SUB_FONT;
       g.strokeText(ln.s, tx, ty + 10);
       g.fillStyle = "#B4B4B4";
       g.fillText(ln.s, tx, ty + 10);
@@ -1322,6 +1339,11 @@
   function stepGlobe(dt, ts) {
     var inFlight = stepFlight(dt);
 
+    if (!touring && !RM && !drag && resumeAt && performance.now() > resumeAt) {
+      resumeAt = 0;
+      touring = true;
+      tourDwell = 3.8;
+    }
     if (touring && !inFlight) {
       tourDwell += dt;
       if (tourDwell >= 3.8) {
