@@ -50,7 +50,7 @@
    * ===================================================================== */
   var ROUTE_LINES = {
     I: { letter: "I", name: "Information Technology", color: "#0039A6" },
-    M: { letter: "E", name: "Econometrics", color: "#996633" },
+    M: { letter: "E", name: "Econometrics & Optimization", color: "#996633" },
     T: { letter: "C", name: "Consumer Insight", color: "#FF6319" },
     G: { letter: "G", name: "Geospatial", color: "#00933C" },
     A: { letter: "A", name: "AI & Agents", color: "#B933AD" },

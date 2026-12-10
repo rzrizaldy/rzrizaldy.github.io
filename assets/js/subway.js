@@ -44,7 +44,7 @@
     geo: { letter: "G", name: "Geospatial", hex: "#00933C", entry: 2 },
     tel: { letter: "C", name: "Consumer Insight", hex: "#FF6319", entry: 1 },
     it:  { letter: "I", name: "Information Technology", hex: "#0039A6", entry: 0 },
-    mea: { letter: "E", name: "Econometrics", hex: "#996633", entry: 5 },
+    mea: { letter: "E", name: "Econometrics & Optimization", hex: "#996633", entry: 5 },
     ai:  { letter: "A", name: "AI & Agents", hex: "#B933AD", entry: 3 },
     pol: { letter: "P", name: "Public Sector", hex: "#EE352E", entry: 5 }
   };

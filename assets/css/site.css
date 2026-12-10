@@ -403,3 +403,12 @@ footer a {
 .hire-city .lamp{animation:isoLamp 2.4s ease-in-out infinite alternate}
 @keyframes isoLamp{from{fill-opacity:.65}to{fill-opacity:1}}
 @media (prefers-reduced-motion: reduce){.iso-train,.hire-city .lamp{animation:none}}
+
+/* Hero: domains and skills shown with the metro line bullets */
+.caps-lines{display:flex;flex-direction:column;gap:10px}
+.cap-row{display:flex;align-items:flex-start;gap:8px 16px}
+.cap-items{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:8px 16px}
+.cap-k{flex:0 0 64px;font-size:13px;line-height:20px;color:var(--subtle)}
+.cap-item{display:inline-flex;align-items:center;gap:7px;font-size:15px;color:var(--muted);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.cap-b{width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font:700 11px/20px "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;flex:0 0 20px}
+@media (max-width:900px){.cap-row{flex-direction:column;gap:6px}.cap-k{flex:none}}
