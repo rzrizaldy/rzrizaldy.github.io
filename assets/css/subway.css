@@ -5,9 +5,9 @@
 .thread.subway-on .thread-head{display:none}
 .thread.subway-on{padding-top:0}
 
-.sw-stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--ground)}
-.sw-stage::before{content:"";position:absolute;inset:0;background:url(../topo-confluence.svg) center/cover no-repeat;opacity:.42}
-.sw-map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sw-stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--ground);display:flex;flex-direction:column;padding:88px var(--edge) 32px;box-sizing:border-box;gap:20px}
+.sw-top{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;flex:0 0 auto}
+.sw-map{flex:1 1 auto;min-height:0;width:100%;display:block}
 .sw-line{fill:none;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
 .sw-trace{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 .sw-st circle,.sw-st rect{fill:var(--ground);stroke:#fff;stroke-width:7;transition:fill .4s cubic-bezier(.16,1,.3,1)}
@@ -22,14 +22,15 @@
 .sw-train rect.car{fill:#fff}
 .sw-train rect.win{fill:#141414}
 
-.sw-head{position:absolute;top:120px;left:var(--edge);max-width:520px;display:flex;flex-direction:column;gap:14px;pointer-events:none}
+.sw-head{flex:1 1 520px;max-width:640px;display:flex;flex-direction:column;gap:18px}
 .sw-head h2{margin:0}
 .sw-head p{margin:0;font-size:17px;line-height:1.55;color:var(--muted)}
-.sw-legend{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--muted)}
+.sw-head h2{font-size:clamp(30px,3.2vw,46px);line-height:1.05}
+.sw-legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--muted)}
 .sw-legend li{display:flex;align-items:center;gap:10px}
 .sw-legend i{width:28px;height:6px;border-radius:3px;background:var(--c);display:block}
 
-.sw-card{position:absolute;right:var(--edge);bottom:56px;width:min(440px,40vw);background:rgba(20,20,20,.92);border:1px solid var(--line);padding:22px 24px;display:flex;flex-direction:column;gap:8px}
+.sw-card{flex:0 0 min(420px,38vw);align-self:flex-start;background:rgba(20,20,20,.92);border:1px solid var(--line);padding:22px 24px;display:flex;flex-direction:column;gap:8px}
 .sw-card .meta{font-size:14px;color:var(--subtle)}
 .sw-card h3{margin:0;font-size:24px;line-height:1.2}
 .sw-card p{margin:0;font-size:16px;line-height:1.55;color:var(--muted)}
@@ -41,7 +42,7 @@
 
 /* Reduced motion: no pinning, no train; the whole map shows, with the list below it. */
 .thread.subway-static .subway{display:block;height:auto}
-.thread.subway-static .sw-stage{position:relative;height:auto;aspect-ratio:2048/1280}
+.thread.subway-static .sw-stage{position:relative;height:auto}
+.thread.subway-static .sw-map{aspect-ratio:2048/1280;height:auto}
 .thread.subway-static .sw-train,.thread.subway-static .sw-card{display:none}
-.thread.subway-static .sw-head{position:static;padding:96px var(--edge) 24px;max-width:none}
-.thread.subway-static .sw-stage .sw-head{display:none}
+.thread.subway-static .sw-top{display:none}
