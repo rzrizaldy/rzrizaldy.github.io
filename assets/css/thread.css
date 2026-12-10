@@ -13,25 +13,19 @@
   padding-bottom: 64px;
 }
 
-.thread-head .mono {
-  font-size: 12px;
-  color: var(--subtle);
-}
-
-.thread-head p {
-  margin: 0;
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--muted);
-  max-width: 620px;
-}
-
-.dots {
+.dots-wrap {
   position: relative;
   margin-left: var(--edge);
   margin-right: var(--edge);
   max-width: 980px;
   padding-bottom: 40px;
+}
+
+.dots {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .rail-bg,
@@ -41,26 +35,56 @@
   width: 3px;
   top: 12px;
   bottom: 0;
+  pointer-events: none;
 }
 
 .rail-bg {
   background: #262626;
+  z-index: 0;
 }
 
 .rail-fill {
-  transform-origin: top;
-  transform: scaleY(0);
+  z-index: 1;
+  clip-path: inset(0 0 100% 0);
+  will-change: clip-path;
+}
+
+/* crisp moving draw head (zero blur) */
+.rail-head {
+  position: absolute;
+  left: calc(var(--when) + 23.5px);
+  top: 0;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: none;
+  outline: 1px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 2px;
+  transform: translate3d(-50%, 0, 0);
+  opacity: 0;
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.rail-head::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 3px;
+  height: 40px;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #FFFFFF);
+  pointer-events: none;
 }
 
 .dot {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  opacity: .35;
-  transition: opacity .6s cubic-bezier(.16, 1, .3, 1);
-}
-
-.dot.on {
-  opacity: 1;
 }
 
 .dot .when {
@@ -69,15 +93,31 @@
   flex-direction: column;
   gap: 4px;
   padding-top: 4px;
+  transform: translateY(10px);
+  transition: transform .55s cubic-bezier(.16, 1, .3, 1);
+}
+
+.dot.on .when {
+  transform: none;
 }
 
 .dot .when .yr {
   font-size: 15px;
+  color: #8E8E8E;
+  transition: color .45s cubic-bezier(.16, 1, .3, 1);
+}
+
+.dot.on .when .yr {
   color: var(--subtle);
 }
 
 .dot .when span:last-child {
   font-size: 15px;
+  color: #9A9A9A;
+  transition: color .45s cubic-bezier(.16, 1, .3, 1);
+}
+
+.dot.on .when span:last-child {
   color: var(--muted);
 }
 
@@ -85,6 +125,7 @@
   flex: 0 0 var(--rail);
   position: relative;
   min-height: 112px;
+  z-index: 2;
 }
 
 .dot .pin i {
@@ -96,17 +137,56 @@
   border-radius: 50%;
   background: var(--ground);
   border: 3px solid var(--c);
-  transition: background .5s, transform .5s cubic-bezier(.34, 1.56, .64, 1);
+  transform: scale(.86);
+  transition: background .35s cubic-bezier(.16, 1, .3, 1), transform .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.dot .pin i::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .dot.on .pin i {
   background: var(--c);
   transform: scale(1.12);
+  animation: dot-pop .44s cubic-bezier(.22, 1.4, .36, 1) both;
+}
+
+.dot.on .pin i::after {
+  animation: dot-ring .52s cubic-bezier(.16, 1, .3, 1) both;
 }
 
 .dot.next .pin i {
   border-style: dashed;
   background: var(--ground) !important;
+}
+
+@keyframes dot-pop {
+  0% {
+    transform: scale(.82);
+  }
+  45% {
+    transform: scale(1.34);
+  }
+  100% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes dot-ring {
+  0% {
+    transform: scale(1);
+    opacity: .9;
+  }
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
 }
 
 .dot .body {
@@ -117,7 +197,7 @@
   flex-direction: column;
   gap: 8px;
   transform: translateY(14px);
-  transition: transform .7s cubic-bezier(.16, 1, .3, 1);
+  transition: transform .6s cubic-bezier(.16, 1, .3, 1);
 }
 
 .dot.on .body {
@@ -128,19 +208,45 @@
   margin: 0;
   font-size: 22px;
   line-height: 1.25;
+  color: #A8A8A8;
+  transition: color .45s cubic-bezier(.16, 1, .3, 1);
+}
+
+.dot.on h3 {
+  color: var(--ink);
 }
 
 .dot p {
   margin: 0;
   font-size: 16px;
   line-height: 1.55;
-  color: var(--muted);
+  color: #9A9A9A;
   max-width: 620px;
+  transition: color .45s cubic-bezier(.16, 1, .3, 1);
+}
+
+.dot.on p {
+  color: var(--muted);
 }
 
 .dot .body a {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
   font-size: 15px;
   font-weight: 700;
+  color: var(--subtle);
+  transition: color .25s ease;
+}
+
+.dot.on .body a {
+  color: var(--ink);
+}
+
+.dot .body a:hover,
+.dot.on .body a:hover {
+  color: var(--teal);
 }
 
 /* project lines */
@@ -155,14 +261,26 @@
   margin-right: var(--edge);
 }
 
+.trunk-bg,
 .trunk {
   position: absolute;
   left: calc(var(--when) + 22px);
   top: 0;
   width: 3px;
+  pointer-events: none;
+}
+
+.trunk-bg {
+  background: #262626;
+  z-index: 0;
+}
+
+.trunk {
   background: var(--white);
   transform-origin: top;
   transform: scaleY(0);
+  z-index: 1;
+  will-change: transform;
 }
 
 .lines-head {
@@ -176,11 +294,6 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.lines-head .mono {
-  font-size: 12px;
-  color: var(--subtle);
 }
 
 .lines-head h2 {
@@ -198,15 +311,23 @@
   flex: 0 0 var(--when);
   font-weight: 700;
   font-size: 18px;
+  color: var(--subtle);
+  transition: color .4s cubic-bezier(.16, 1, .3, 1);
+}
+
+.line.on .name {
+  color: var(--ink);
 }
 
 .line .branch {
   position: absolute;
-  left: calc(var(--when) + 23px);
+  left: calc(var(--when) + 23.5px);
   top: 20px;
   width: 60px;
   height: 41px;
   overflow: visible;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .line .branch path {
@@ -214,6 +335,9 @@
   stroke: var(--c);
   stroke-width: 5;
   stroke-linecap: round;
+  stroke-dasharray: 1.05;
+  stroke-dashoffset: 1.05;
+  opacity: 0;
 }
 
 .line .track {
@@ -226,14 +350,15 @@
 .line .track::before {
   content: "";
   position: absolute;
-  left: -36px;
+  left: -1px;
   right: 0;
   top: 0;
   height: 5px;
   background: var(--c);
-  border-radius: 3px;
+  border-radius: 0 3px 3px 0;
   transform-origin: left;
   transform: scaleX(var(--p, 0));
+  z-index: 1;
 }
 
 .stops {
@@ -244,79 +369,278 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  z-index: 2;
 }
 
 .stops li {
   position: relative;
   width: 15px;
   height: 15px;
+  opacity: .60;
+  transition: opacity .35s cubic-bezier(.16, 1, .3, 1);
 }
 
-.stops a,
-.stops span.s {
+.stops li.on {
+  opacity: 1;
+}
+
+/* semantic link wrapper (>= 44x44px hit box centered on track dot) */
+.stops a {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.stops a .s,
+.stops > li > span.s {
+  position: absolute;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
   border: 3px solid var(--c);
   background: var(--ground);
   display: block;
+  transform: scale(.78);
+  transition: background .2s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s ease;
 }
 
-.stops a:hover {
+.stops a .s {
+  left: 50%;
+  top: 50%;
+  margin: -7.5px 0 0 -7.5px;
+}
+
+/* center pip dot distinguishes linked stops from unlinked hollow rings */
+.stops a .s::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
   background: var(--c);
+  transition: opacity .2s ease;
+}
+
+.stops > li > span.s {
+  inset: 0;
+  cursor: default;
+}
+
+.stops > li > span.s::before {
+  content: "";
+  position: absolute;
+  inset: -15px;
+}
+
+.stops li.on .s {
+  transform: scale(1);
+  animation: stop-pop .38s cubic-bezier(.22, 1.4, .36, 1) both;
+}
+
+.stops a:hover .s,
+.stops a:focus-visible .s,
+.stops > li > span.s:hover,
+.stops > li > span.s:focus-visible,
+.stops li.is-active .s {
+  background: var(--c);
+  transform: scale(1.24);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.14);
+}
+
+.stops a:hover .s::after,
+.stops a:focus-visible .s::after,
+.stops li.is-active a .s::after {
+  opacity: 0;
+}
+
+.stops > li > span.s:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 4px;
+}
+
+@keyframes stop-pop {
+  0% {
+    transform: scale(.72);
+  }
+  50% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .stops em {
   position: absolute;
-  bottom: 26px;
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
   font-style: normal;
   font-size: 14px;
   color: var(--ink);
-  pointer-events: none;
+  transition: color .2s ease, text-decoration-color .2s ease;
 }
 
-.stops li:first-child em {
+.stops > li > em {
+  bottom: 26px;
+  cursor: default;
+  padding: 2px 0;
+}
+
+.stops a em {
+  bottom: 40.5px;
+  cursor: pointer;
+  padding: 6px 0 2px;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.42);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.stops a:hover em,
+.stops a:focus-visible em,
+.stops li.is-active a em {
+  color: #FFFFFF;
+  text-decoration-color: var(--c);
+}
+
+.stops li.is-active > em {
+  color: #FFFFFF;
+}
+
+.stops li:first-child > em {
   left: 0;
   transform: none;
 }
 
-.stops li:last-child em {
+.stops li:last-child > em {
   left: auto;
   right: 0;
   transform: none;
 }
 
-@media (max-width: 900px) {
-  .rail-bg,
-  .rail-fill {
-    left: 22px;
-  }
+.stops li:first-child a em {
+  left: 14.5px;
+  transform: none;
+}
 
-  .dot .when {
-    flex-basis: 100%;
-    padding: 0 0 8px var(--rail);
-  }
+.stops li:last-child a em {
+  left: auto;
+  right: 14.5px;
+  transform: none;
+}
 
-  .trunk {
-    display: none;
-  }
+/* floating stop preview card */
+.stop-preview {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--preview-c, var(--white));
+  border-radius: 0;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity .16s ease, transform .18s cubic-bezier(.16, 1, .3, 1), visibility 0s linear .16s;
+  max-width: calc(100vw - 32px);
+}
 
+.stop-preview.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0);
+  transition: opacity .16s ease, transform .18s cubic-bezier(.16, 1, .3, 1), visibility 0s linear 0s;
+}
+
+.stop-preview-media {
+  width: 256px;
+  max-width: calc(100vw - 34px);
+  aspect-ratio: 16 / 10;
+  background: var(--raised);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.stop-preview-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stop-preview.is-fallback .stop-preview-media {
+  display: none;
+}
+
+.stop-preview-cap {
+  padding: 10px 12px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.stop-preview.is-fallback .stop-preview-cap {
+  padding: 9px 13px;
+}
+
+/* stacked project lines below 1160px to guarantee zero horizontal stop-label collision */
+@media (max-width: 1160px) {
   .lines-head {
     justify-content: flex-start;
+    padding: 24px 0 36px calc(var(--when) + var(--rail));
+  }
+
+  .lines-head h2 {
+    font-size: clamp(32px, 5vw, 44px);
   }
 
   .line {
-    display: block;
+    display: flex;
+    align-items: flex-start;
     height: auto;
-    padding: 0 0 32px var(--rail);
+    padding: 0 0 32px 0;
+  }
+
+  /* spine junction node aligned directly to vertical trunk */
+  .line::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--when) + 17px);
+    top: 5px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--ground);
+    border: 3px solid var(--c);
+    z-index: 2;
+    transition: background .3s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1);
+  }
+
+  .line.on::before {
+    background: var(--c);
+    transform: scale(1.1);
   }
 
   .line .name {
-    display: block;
-    margin-bottom: 14px;
+    flex: 0 0 var(--when);
+    padding-top: 1px;
   }
 
   .line .branch,
@@ -325,44 +649,194 @@
   }
 
   .line .track {
-    margin: 0;
+    margin-left: var(--rail);
     height: auto;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .stops {
     position: static;
     flex-direction: column;
-    gap: 12px;
+    gap: 4px;
   }
 
   .stops li {
-    width: auto;
+    width: 100%;
     height: auto;
+    min-height: 44px;
     display: flex;
     align-items: center;
     gap: 12px;
   }
 
-  .stops a,
-  .stops span.s {
-    position: static;
+  .stops a {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+  }
+
+  .stops a .s,
+  .stops > li > span.s {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 0;
+    inset: auto;
     width: 15px;
     height: 15px;
     flex: 0 0 15px;
   }
 
+  .stops > li > span.s::before {
+    inset: -8px;
+  }
+
   .stops em,
-  .stops li:first-child em,
-  .stops li:last-child em {
+  .stops > li > em,
+  .stops a em,
+  .stops li:first-child > em,
+  .stops li:last-child > em,
+  .stops li:first-child a em,
+  .stops li:last-child a em {
     position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
     transform: none;
+    white-space: normal;
+    padding: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .rail-bg,
+  .rail-fill,
+  .trunk-bg,
+  .trunk {
+    left: 22px;
+  }
+
+  .rail-head {
+    left: 23.5px;
+  }
+
+  .dot .when {
+    flex-basis: 100%;
+    padding: 0 0 8px var(--rail);
+  }
+
+  .lines-head h2 {
+    font-size: clamp(32px, 8.5vw, 44px);
+  }
+
+  .line {
+    display: block;
+    padding: 0 0 32px var(--rail);
+  }
+
+  .line .name {
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .line .track {
+    margin-left: 0;
+  }
+
+  .stop-preview-media {
+    width: min(240px, calc(100vw - 34px));
+  }
+
+  .stop-preview-cap {
+    white-space: normal;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rail-fill {
+    clip-path: none !important;
+  }
+
+  .rail-head {
+    display: none !important;
+  }
+
   .dot,
+  .dot .when,
+  .dot .when .yr,
+  .dot .when span:last-child,
   .dot .body,
+  .dot h3,
+  .dot p,
+  .dot .body a,
+  .dot .pin i,
+  .line .name,
+  .line::before,
+  .stops li,
+  .stops .s,
+  .stops em,
+  .stop-preview {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .dot,
+  .dot .when,
+  .stops li {
+    opacity: 1 !important;
+  }
+
+  .dot .when .yr {
+    color: var(--subtle);
+  }
+
+  .dot .when span:last-child,
+  .dot p {
+    color: var(--muted);
+  }
+
+  .dot h3,
+  .dot .body a {
+    color: var(--ink);
+  }
+
+  .dot .when,
+  .dot .body {
+    transform: none !important;
+  }
+
   .dot .pin i {
-    transition: none;
+    background: var(--c);
+    transform: scale(1.12);
+  }
+
+  .dot .pin i::after {
+    display: none !important;
+  }
+
+  .trunk {
+    transform: scaleY(1) !important;
+  }
+
+  .line .branch path {
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+
+  .line .track::before {
+    transform: scaleX(1) !important;
+  }
+
+  .stops li .s {
+    transform: scale(1);
   }
 }

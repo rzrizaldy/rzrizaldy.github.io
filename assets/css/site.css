@@ -2,6 +2,7 @@
   --ground: #141414;
   --raised: #1d1d1d;
   --line: #3A3A3A;
+  --border-control: #686868;
   --ink: #FFFFFF;
   --muted: #E4E4E4;
   --subtle: #B4B4B4;
@@ -47,6 +48,10 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+main:focus {
+  outline: none;
+}
+
 i.w {
   font-weight: 400;
 }
@@ -89,8 +94,8 @@ h2 {
 .top {
   position: relative;
   z-index: 3;
-  height: 96px;
-  padding: 0 var(--edge);
+  min-height: 96px;
+  padding: 16px var(--edge);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -99,8 +104,9 @@ h2 {
 }
 
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   text-decoration: none;
   font-size: 20px;
@@ -112,19 +118,27 @@ h2 {
 
 .top nav {
   display: flex;
-  gap: 28px;
+  align-items: center;
+  gap: 24px;
   font-size: 15px;
   flex-wrap: wrap;
+  background: rgba(20, 20, 20, 0.9);
+  border-radius: 0;
+  padding: 0 14px;
+  margin-right: -14px;
 }
 
 .top nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   text-decoration: none;
 }
 
 /* hero */
 .hero {
   position: relative;
-  min-height: 880px;
+  min-height: min(860px, max(640px, calc(100vh - 96px)));
   padding-bottom: 40px;
   display: flex;
   align-items: center;
@@ -134,17 +148,10 @@ h2 {
   position: relative;
   z-index: 2;
   margin-left: var(--edge);
-  max-width: min(40%, 600px);
+  max-width: min(37.5vw, 560px);
   display: flex;
   flex-direction: column;
   gap: 24px;
-}
-
-.eyebrow {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: .16em;
-  color: var(--teal);
 }
 
 .caps {
@@ -188,13 +195,6 @@ h2 {
 .proof span {
   font-size: 16px;
   line-height: 1.35;
-}
-
-.proof .when {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: .1em;
-  color: var(--subtle);
 }
 
 /* marquee */
@@ -276,11 +276,6 @@ h2 {
   gap: 20px;
 }
 
-.hire .mono {
-  font-size: 12px;
-  color: #5E5E5E;
-}
-
 .hire h2 {
   font-size: clamp(40px, 5.2vw, 72px);
   line-height: .95;
@@ -302,9 +297,11 @@ h2 {
 }
 
 .cta a {
+  display: inline-flex;
+  align-items: center;
   border: 1px solid #141414;
   text-decoration: none;
-  padding: 16px 24px;
+  padding: 12px 24px;
   min-height: 44px;
 }
 
@@ -321,8 +318,8 @@ h2 {
 
 /* footer */
 footer {
-  height: 80px;
-  padding: 0 var(--edge);
+  min-height: 80px;
+  padding: 18px var(--edge);
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
@@ -333,6 +330,9 @@ footer {
 }
 
 footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--subtle);
 }
 
@@ -340,6 +340,13 @@ footer a {
   :root {
     --when: 0px;
     --rail: 40px;
+  }
+
+  .top nav {
+    background: transparent;
+    padding: 0;
+    margin-right: 0;
+    gap: 20px;
   }
 
   .hero {
@@ -359,10 +366,16 @@ footer a {
 @media (prefers-reduced-motion: reduce) {
   .mq-track {
     animation: none;
-    flex-wrap: wrap;
     width: auto;
+    padding: 0 var(--edge);
+  }
+
+  .mq-group {
+    flex-wrap: wrap;
+    flex-shrink: 1;
     row-gap: 20px;
-    padding-left: var(--edge);
+    column-gap: 36px;
+    padding-right: 0;
   }
 
   .mq-group[aria-hidden] {
