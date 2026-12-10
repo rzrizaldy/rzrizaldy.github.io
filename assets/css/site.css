@@ -383,6 +383,6 @@ footer a {
   }
 }
 
-/* ITB keeps its own two-tone mark (inverted for the dark strip), with its name beside it */
+/* ITB keeps its original round seal in colour, with its name beside it */
 .mq-group .mq-itb{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:14px;font-weight:700;opacity:.9}
 .mq-group .mq-itb img{filter:none;opacity:1}
