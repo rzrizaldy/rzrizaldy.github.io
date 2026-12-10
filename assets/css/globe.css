@@ -1,0 +1,210 @@
+/* globe */
+.globe {
+  position: absolute;
+  top: -96px;
+  right: 0;
+  bottom: 0;
+  width: 50%;
+  max-width: 100%;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.globe:active,
+.globe.is-dragging {
+  cursor: grabbing;
+}
+
+.globe.is-hover-node {
+  cursor: pointer;
+}
+
+.globe canvas,
+.globe .topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.globe .topo {
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 54%;
+  will-change: opacity, transform;
+}
+
+.hud {
+  position: absolute;
+  top: 120px;
+  left: 28px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  background: rgba(20, 20, 20, 0.9);
+  border-radius: 0;
+  padding: 8px 12px;
+}
+
+.hud .v {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.hud .c {
+  color: var(--subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.views {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 36px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.views button {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-control);
+  border-radius: 0;
+  background: rgba(20, 20, 20, .88);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .1em;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.views button:hover {
+  background: var(--raised);
+  border-color: var(--subtle);
+}
+
+.views button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--ground);
+  border-color: var(--ink);
+}
+
+.views button[aria-pressed="true"]:hover {
+  background: var(--muted);
+  border-color: var(--muted);
+}
+
+/* tactical city hover tooltip */
+.globe-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--tip-accent, var(--teal));
+  border-radius: 0;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 176px;
+  max-width: 248px;
+  font-family: var(--mono);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 120ms ease;
+}
+
+.globe-tip.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.globe-tip .tip-name {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.globe-tip .tip-sub {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .08em;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.globe-tip .tip-coord {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .08em;
+  color: var(--subtle);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 900px) {
+  .globe {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    width: 100%;
+    height: 560px;
+    margin-top: 32px;
+  }
+
+  .hud {
+    top: 20px;
+    left: 16px;
+    max-width: calc(100% - 32px);
+  }
+
+  .views {
+    bottom: 20px;
+    left: 16px;
+    right: 16px;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .views button {
+    padding: 0 12px;
+    font-size: 11px;
+    letter-spacing: .08em;
+  }
+
+  .globe-tip {
+    min-width: 156px;
+    max-width: 210px;
+    padding: 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .views button,
+  .globe-tip {
+    transition: none;
+  }
+}
